@@ -11,6 +11,7 @@ import {
 import { diagnosticPositions, validateFtl } from "./diagnostics";
 import { buildLineMap } from "./lineMap";
 import { sharedDocCache } from "./docCache";
+import { isWithinDirectory } from "./vscodeIo";
 
 const DEBOUNCE_MS = 200;
 
@@ -55,12 +56,20 @@ export function registerDiagnostics(
     output.appendLine(`[ftl-data-model] ${msg}`);
   };
 
-  const readDataModelFile = (filePath: string): DataModelFileReadResult => {
+  const readDataModelFile = (
+    folderPath: string,
+    filePath: string
+  ): DataModelFileReadResult => {
     try {
       if (!fs.existsSync(filePath)) {
         return { kind: "missing" };
       }
-      const text = fs.readFileSync(filePath, "utf8");
+      const realRoot = fs.realpathSync(folderPath);
+      const target = fs.realpathSync(filePath);
+      if (!isWithinDirectory(realRoot, target) || !fs.statSync(target).isFile()) {
+        return { kind: "unreadable", reason: "expected a regular file within the workspace folder" };
+      }
+      const text = fs.readFileSync(target, "utf8");
       return { kind: "ok", text };
     } catch (e) {
       const reason = e instanceof Error ? e.message : String(e);
@@ -79,7 +88,7 @@ export function registerDiagnostics(
     const filePath = path.join(folder.uri.fsPath, FTL_DATA_MODEL_FILENAME);
     const model = dataModelCache.getOrLoad(
       folderKey,
-      () => readDataModelFile(filePath),
+      () => readDataModelFile(folder.uri.fsPath, filePath),
       (reason) => warnFile(folderKey, filePath, reason)
     );
     const rel = path.relative(folder.uri.fsPath, doc.uri.fsPath);

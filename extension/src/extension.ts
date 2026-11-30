@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import { registerAutoClose } from "./autoClose";
 import { FtlCompletionProvider } from "./completionProvider";
 import { registerDiagnostics } from "./diagnosticsProvider";
+import { sharedDocCache } from "./docCache";
 import { FtlHoverProvider } from "./hoverProvider";
 import {
   FtlDocumentSymbolProvider,
@@ -31,6 +32,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const legend = new vscode.SemanticTokensLegend([...FTL_SEMANTIC_TOKEN_TYPES]);
 
   context.subscriptions.push(
+    vscode.workspace.onDidChangeWorkspaceFolders(() => sharedDocCache.clear()),
     vscode.languages.registerDefinitionProvider(
       FTL_SELECTOR,
       new FtlDefinitionProvider()

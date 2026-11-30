@@ -5,14 +5,7 @@ This product is licensed under the Apache License, Version 2.0.
 See the LICENSE file for the full text.
 
 ---------------------------------------------------------------------------
-Attribution (required)
-
-When you use, redistribute, modify, or fork this software, you must retain
-this NOTICE and include a visible link to the project homepage:
-
-  https://github.com/DevNathan/ftl-dev
-
-(Update the URL above if the canonical repository moves.)
+Project homepage: https://github.com/DevNathan/ftl-dev
 
 ---------------------------------------------------------------------------
 Third-party notices
@@ -22,6 +15,5 @@ Third-party notices
   extension/src/reference/freemarkerRef.ts is paraphrased from the Apache
   FreeMarker Manual (https://freemarker.apache.org/docs/) under Apache-2.0.
 
-- Extension icon: `icons/freemarker-icon.png` (128×128 PNG
-  rendered from freemarker.svg; VSCE rejects SVG for the package `icon` field).
-  Language file icons in the editor continue to use freemarker.svg.
+- The ftl-dev file and listing icons are original project artwork. The PNG
+  listing icon is rendered from the SVG file icon.

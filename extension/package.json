@@ -1,8 +1,8 @@
 {
   "name": "ftl-dev",
   "displayName": "FreeMarker (ftl-dev)",
-  "description": "FreeMarker (.ftl) language support for CodeOSS — scripting-oriented tooling",
-  "version": "2.1.0",
+  "description": "FreeMarker language support for Visual Studio Code. While you type, the extension can insert closing tags and adjust indentation in FreeMarker files.",
+  "version": "2.2.0",
   "publisher": "nathan-0910",
   "license": "Apache-2.0",
   "icon": "icons/freemarker-icon.png",

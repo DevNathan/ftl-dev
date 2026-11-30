@@ -26,7 +26,7 @@ export class FtlCompletionProvider
       document.version,
       text,
       document.uri.fsPath,
-      readFsPath
+      (fsPath) => readFsPath(fsPath, document.uri)
     );
     const index = cached.index;
     // One entry per name; `asFunctionCall` when any decl is a #function,

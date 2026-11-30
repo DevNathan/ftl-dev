@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-30
+
+### Changed
+
+- Replace the FreeMarker file and listing icons with original ftl-dev artwork.
+- Describe automatic tag closing and indentation in the extension listing and README.
+- Keep automatic template reads and navigation within open workspace folders or the directory of a standalone file.
+
 ## [2.1.0] - 2026-11-20
 
 ### Added

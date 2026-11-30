@@ -47,11 +47,14 @@ export class FtlHoverProvider implements vscode.HoverProvider {
       if (document.uri.scheme !== "file" || !isLiteralTemplatePath(text, ref)) {
         return undefined;
       }
-      const uri = resolveImportUri(document.uri, ref.path);
+      const uri = await resolveImportUri(document.uri, ref.path);
+      if (!uri) {
+        return undefined;
+      }
       const open = vscode.workspace.textDocuments.find(
         (doc) => doc.uri.toString() === uri.toString()
       );
-      const target = open?.getText() ?? await readUri(uri);
+      const target = open?.getText() ?? await readUri(uri, document.uri);
       const md = templatePathHover(ref.path, target);
       return md
         ? new vscode.Hover(
@@ -97,7 +100,7 @@ export class FtlHoverProvider implements vscode.HoverProvider {
       document.version,
       text,
       document.uri.fsPath,
-      readFsPath
+      (fsPath) => readFsPath(fsPath, document.uri)
     );
     const md = symbolHoverAt(text, offset, cached.index, cached.importByNs);
     if (md) {

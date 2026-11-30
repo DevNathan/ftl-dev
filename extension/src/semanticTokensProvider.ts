@@ -21,7 +21,7 @@ export class FtlSemanticTokensProvider
       document.version,
       text,
       document.uri.fsPath,
-      readFsPath
+      (fsPath) => readFsPath(fsPath, document.uri)
     );
     const spans = buildSemanticTokenSpansFromIndex(text, cached.index, {
       importedByNs: cached.importByNs,

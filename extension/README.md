@@ -1,31 +1,15 @@
+# FTL-dev
+
+FreeMarker language support for Visual Studio Code. While you type, ftl-dev can
+insert closing tags and adjust indentation in FreeMarker files. Linked editing
+updates paired tag names together. The extension also applies FreeMarker-specific
+editor defaults for auto-indent, linked editing, and the minimap.
+
 <p align="center">
   <a href="https://devnathan.github.io/ftl-dev/"><img src="https://raw.githubusercontent.com/DevNathan/ftl-dev/main/site/assets/og.png" alt="ftl-dev 2.0: FreeMarker language support" width="100%"></a>
 </p>
 
-# FTL-dev
-
 > **In 2.0:** template paths show file ftldoc on hover. The comparison operator display setting has been removed. [Project page](https://devnathan.github.io/ftl-dev/) · [Changelog](CHANGELOG.md)
-
-Did you know FreeMarker (ftl for short) can be used as a real programming language? ftl is faster than light (okay, heavily exaggerated), and while it is less extensible than mainstream languages, it is not exactly *insufficient*. Anyway, people barely use ftl, so of course there was no decent all-in-one extension.
-
-So I built one. With this extension, working in ftl should hurt a little less.
-
-## Why bother / what it fixes
-
-Existing ftl extensions leave a lot to be desired.
-
-- Syntax highlighting that is ugly as hell or just wrong
-- No jump-to-definition for variables and functions—so you dig through files by hand
-- Syntax errors that never get flagged
-- Auto-indent that ignores how ftl is actually supposed to look
-
-Why does nobody support this junk? Probably because nobody uses ftl.
-If the well is dry, dig your own. This extension aims for:
-
-- Highlighting readable enough that your eyeballs stay in your head
-- Ctrl+click to jump to variable and function declarations
-- Catching grammar mistakes before things blow up
-- Auto-indent that follows ftl conventions
 
 ## Features
 
@@ -40,6 +24,12 @@ If the well is dry, dig your own. This extension aims for:
 - Hover ftldoc tags inside comments for their purpose, syntax, and examples, including the `@lang sql` highlighting marker.
 
 ### File documentation
+
+Import and include navigation and previews read files within open workspace
+folders. For a standalone file, they read files in its directory and
+subdirectories. Symbol resolution also uses these boundaries. Links to files
+outside those directories, including symbolic links that lead outside them,
+are skipped.
 
 Put a FreeMarker comment at the top of the target template, immediately after the `#ftl` header if the file has one. Start the comment with `@file`, then write its description on the same line or below it. Both `<#-- … -->` and `[#-- … --]` work.
 
@@ -62,8 +52,7 @@ Use `@requires` for data or dependencies, `@exports` for public macros and funct
 
 For a local build: `npm run package`, then **Install from VSIX…**.
 
-[Changelog lives here](CHANGELOG.md).
-I keep it in English only—but you all read English fine, right? :)
+[Changelog](CHANGELOG.md)
 
 ## Develop (local)
 
@@ -79,8 +68,8 @@ For manual checks, see the [Extension Development Host setup](https://github.com
 
 ## License
 
-This project is under [Apache License 2.0](LICENSE).
-Use it freely, keep the [NOTICE](NOTICE), and leave a link to the project: https://github.com/DevNathan/ftl-dev
+This project is licensed under the [Apache License 2.0](LICENSE).
+See [NOTICE](NOTICE) for attribution.
 
 ## Language
 

@@ -52,8 +52,11 @@ export class FtlDefinitionProvider implements vscode.DefinitionProvider {
         (p) => p.kind === "import" && p.asName === ns
       );
       if (imp) {
-        const targetUri = resolveImportUri(document.uri, imp.path);
-        const targetText = await readUri(targetUri);
+        const targetUri = await resolveImportUri(document.uri, imp.path);
+        if (!targetUri) {
+          return undefined;
+        }
+        const targetText = await readUri(targetUri, document.uri);
         if (targetText) {
           const remote = findDefinitions(indexFtl(targetText), sym);
           const remoteMap = lineMapFor(targetText);
@@ -77,9 +80,9 @@ export class FtlDefinitionProvider implements vscode.DefinitionProvider {
 export class FtlDocumentLinkProvider
   implements vscode.DocumentLinkProvider
 {
-  provideDocumentLinks(
+  async provideDocumentLinks(
     document: vscode.TextDocument
-  ): vscode.DocumentLink[] {
+  ): Promise<vscode.DocumentLink[]> {
     const text = document.getText();
     const index = sharedDocCache.get(
       document.uri.toString(),
@@ -87,15 +90,20 @@ export class FtlDocumentLinkProvider
       text
     ).index;
     const map = lineMapFor(text);
-    return index.pathRefs.map((ref) => {
+    const links: vscode.DocumentLink[] = [];
+    for (const ref of index.pathRefs) {
+      const target = await resolveImportUri(document.uri, ref.path);
+      if (!target) {
+        continue;
+      }
       const range = rangeFromOffsets(
         text,
         ref.pathOffset,
         ref.pathLength,
         map
       );
-      const target = resolveImportUri(document.uri, ref.path);
-      return new vscode.DocumentLink(range, target);
-    });
+      links.push(new vscode.DocumentLink(range, target));
+    }
+    return links;
   }
 }

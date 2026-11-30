@@ -23,7 +23,7 @@ export class FtlSignatureHelpProvider
       document.version,
       text,
       document.uri.fsPath,
-      readFsPath
+      (fsPath) => readFsPath(fsPath, document.uri)
     );
     const result = signatureHelpAt(text, offset, {
       local: cached.index,
