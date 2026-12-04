@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - Use `ftl-dev` as the extension display name and describe Apache FreeMarker support in the listing.
-- Use the new ftl-dev mark for the listing, file icons, README banner, and project site.
+- Use the existing ftl-dev project logo for the listing, file icons, README banner, and site.
 
 ## [2.2.0] - 2026-11-30
 
