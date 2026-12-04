@@ -53,6 +53,7 @@ if (/\{\{[^}]*\}\}/.test(html)) throw new Error("unresolved placeholder in src/i
 const out = join(here, "dist");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
+cpSync(join(here, "public"), out, { recursive: true });
 writeFileSync(join(out, "index.html"), html);
 cpSync(join(here, "assets"), join(out, "assets"), { recursive: true });
 writeFileSync(join(out, "playground.html"),
