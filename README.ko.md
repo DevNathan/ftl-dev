@@ -2,13 +2,13 @@
 
 # ftl-dev
 
-CodeOSS 계열 편집기용 FreeMarker 확장입니다. 매크로 호출에서 정의로 이동하고, 편집 중 FTL 블록 오류를 확인하고, import 경로에서 대상 파일의 ftldoc을 읽을 수 있습니다.
+CodeOSS 계열 편집기용 Apache FreeMarker 확장입니다. 매크로 호출에서 정의로 이동하고, 편집 중 FTL 블록 오류를 확인하고, import 경로에서 대상 파일의 ftldoc을 읽을 수 있습니다.
 
 [프로젝트 사이트](https://devnathan.github.io/ftl-dev/) · [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) · [변경 이력](extension/CHANGELOG.md)
 
 ## 설치
 
-1. **Open VSX를 쓰는 CodeOSS 계열 편집기:** 확장 탭에서 [FreeMarker (ftl-dev)](https://open-vsx.org/extension/nathan-0910/ftl-dev) 또는 `nathan-0910.ftl-dev`를 검색하세요.
+1. **Open VSX를 쓰는 CodeOSS 계열 편집기:** 확장 탭에서 [ftl-dev](https://open-vsx.org/extension/nathan-0910/ftl-dev) 또는 `nathan-0910.ftl-dev`를 검색하세요.
 2. **직접 설치:** [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases)에서 VSIX를 내려받고 편집기에서 **Install from VSIX…**를 선택하세요.
 
 Microsoft VS Code의 Visual Studio Marketplace에서는 제공하지 않습니다. Vim과 Neovim에서는 [ftl-dev.vim](https://github.com/DevNathan/ftl-dev.vim)을 사용하세요.

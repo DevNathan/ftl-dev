@@ -1,7 +1,7 @@
 {
   "iconDefinitions": {
     "_ftl_file": {
-      "iconPath": "./freemarker.svg"
+      "iconPath": "./ftl-dev.svg"
     }
   },
   "fileExtensions": {

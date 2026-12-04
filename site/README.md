@@ -17,7 +17,7 @@ python3 -m http.server 4173 --directory dist
 - `src/playground-highlight.js` — the browser highlighter, using the same TextMate grammar as the static samples. Tests check token ranges and both theme colors across all examples.
 - `src/code-themes.js` — shared sample/editor themes with comment contrast adjusted for the site's panels.
 - `src/preferences.js` — inlined into both pages before styles so language and theme preferences apply before the first paint.
-- `assets/` — `banner.svg` (also used by the repository README), `logo.svg`, `og.png` (social preview, rendered from the banner).
+- `assets/` — `banner.svg`, `ftl-dev-banner.png` (rendered from the SVG for the site preview and extension README), and `logo.svg` (the same artwork as `extension/icons/ftl-dev.svg`).
 
 Open <http://localhost:4173/> after starting the server. The playground needs HTTP to load its example files; opening the HTML directly from disk will not work.
 
