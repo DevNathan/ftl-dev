@@ -27,7 +27,8 @@ Starting with `1.0.0`, these are public API and only change in a MAJOR release (
 | Grammar scope name | `text.html.freemarker` |
 | Settings keys | `ftl-dev.strictVariables`, `ftl-dev.dataModel`, `ftl-dev.ftldoc.validateParams` |
 | Project file | `.ftl-data-model.json` (`roots`, `templates`) |
-| Icon theme id | `ftl-dev-icons` |
+
+Version 2.2.2 retires the `ftl-dev-icons` theme. FreeMarker file icons follow the editor’s selected file icon theme.
 
 Exact TextMate sub-scopes and colors, diagnostic wording, completion ordering, and new diagnostics that only flag invalid FTL are not covered. A default-on diagnostic that flags valid FTL is a bug.
 

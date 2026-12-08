@@ -18,7 +18,9 @@
 
 - 확장 ID `nathan-0910.ftl-dev`, 언어 ID `freemarker` / `.ftl` `.ftlh` `.ftlx`, 문법 scope `text.html.freemarker`
 - 설정 키 `ftl-dev.strictVariables`, `ftl-dev.dataModel`, `ftl-dev.ftldoc.validateParams`
-- 프로젝트 파일 `.ftl-data-model.json` (`roots`, `templates`), 아이콘 테마 ID `ftl-dev-icons`
+- 프로젝트 파일 `.ftl-data-model.json` (`roots`, `templates`)
+
+2.2.2부터 `ftl-dev-icons` 테마를 제거했다. FreeMarker 파일 아이콘은 편집기에서 선택한 파일 아이콘 테마를 따른다.
 
 ## 릴리스 준비
 

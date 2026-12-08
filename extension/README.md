@@ -1,15 +1,11 @@
-# FTL-dev
+# ftl-dev
 
-FreeMarker language support for Visual Studio Code. While you type, ftl-dev can
-insert closing tags and adjust indentation in FreeMarker files. Linked editing
-updates paired tag names together. The extension also applies FreeMarker-specific
-editor defaults for auto-indent, linked editing, and the minimap.
+ftl-dev is an independent Visual Studio Code extension for Apache FreeMarker
+templates. While you type, it can insert closing tags and adjust indentation.
+Linked editing updates paired tag names together. The extension also applies
+FreeMarker-specific editor defaults for auto-indent, linked editing, and the minimap.
 
-<p align="center">
-  <a href="https://devnathan.github.io/ftl-dev/"><img src="https://raw.githubusercontent.com/DevNathan/ftl-dev/main/site/assets/og.png" alt="ftl-dev 2.0: FreeMarker language support" width="100%"></a>
-</p>
-
-> **In 2.0:** template paths show file ftldoc on hover. The comparison operator display setting has been removed. [Project page](https://devnathan.github.io/ftl-dev/) · [Changelog](CHANGELOG.md)
+[Project page](https://devnathan.github.io/ftl-dev/) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -50,9 +46,10 @@ Use `@requires` for data or dependencies, `@exports` for public macros and funct
 - For a manual install, download the VSIX from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
 - ftl-dev is unavailable in Microsoft VS Code's Visual Studio Marketplace.
 
-For a local build: `npm run package`, then **Install from VSIX…**.
+To customize FreeMarker file icons, choose a file icon theme that supports
+`.ftl`, `.ftlh`, and `.ftlx`.
 
-[Changelog](CHANGELOG.md)
+For a local build: `npm run package`, then **Install from VSIX…**.
 
 ## Develop (local)
 
@@ -70,6 +67,7 @@ For manual checks, see the [Extension Development Host setup](https://github.com
 
 This project is licensed under the [Apache License 2.0](LICENSE).
 See [NOTICE](NOTICE) for attribution.
+Apache FreeMarker and FreeMarker are trademarks of the Apache Software Foundation.
 
 ## Language
 

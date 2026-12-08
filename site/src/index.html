@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <script>{{preferences}}</script>
-<title>ftl-dev · FreeMarker for CodeOSS and Vim</title>
-<meta name="description" content="FreeMarker tools for CodeOSS, Vim and Neovim: FTL navigation, completion, diagnostics and documentation.">
-<meta property="og:title" content="ftl-dev {{version}}: FreeMarker support for CodeOSS and Vim">
+<title>ftl-dev · Editor tools for Apache FreeMarker</title>
+<meta name="description" content="Tools for editing Apache FreeMarker templates in CodeOSS, Vim and Neovim, with navigation, completion, diagnostics and documentation.">
+<meta property="og:title" content="ftl-dev {{version}} · Editor tools for Apache FreeMarker">
 <meta property="og:description" content="Write and maintain FTL code with navigation, completion, diagnostics and documentation in your editor.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/og.png">
+<meta property="og:image" content="assets/ftl-dev-banner.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/ftl-dev.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -128,7 +128,7 @@ img { max-width: 100%; }
 .nav .wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; min-height: 60px; padding-block: 10px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); letter-spacing: .01em; }
 .brand:hover { text-decoration: none; }
-.brand .logo { width: 28px; height: 28px; color: var(--brand); }
+.brand .logo { border-radius: 4px; }
 .brand .ver { font: 600 12px/1 var(--mono); color: var(--accent); background: var(--accent-soft); padding: 4px 7px; border-radius: 999px; }
 .nav-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-left: auto; font-size: 15px; }
 .nav-links a { color: var(--fg-muted); }
@@ -353,7 +353,7 @@ footer .maintenance-note { font-size: 12px; }
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><defs><linearGradient id="ftl-streak" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".7"/></linearGradient></defs><rect x="1" y="10.65" width="6.5" height="1.1" rx="0.55" fill="url(#ftl-streak)"/><rect x="0" y="15.25" width="7.5" height="1.5" rx="0.75" fill="url(#ftl-streak)"/><rect x="1" y="20.25" width="6.5" height="1.1" rx="0.55" fill="url(#ftl-streak)"/><rect x="3" y="13.25" width="3.6" height="0.7" rx="0.35" fill="url(#ftl-streak)"/><rect x="3" y="18.05" width="3.6" height="0.7" rx="0.35" fill="url(#ftl-streak)"/><path fill="currentColor" transform="translate(2.6 0) translate(16 16) skewX(-14) translate(-16 -16) translate(16 16) scale(.72) translate(-16 -16)" d="M7.977,11.1,6.592,9,1.977,16l4.615,7,1.385-2.1L4.745,16Z M13.035,9h2.8l-.494,2.8h2.8L18.635,9h2.8l-.494,2.8h2.8l-.495,2.8h-2.8l-.493,2.8h2.8l-.494,2.8h-2.8L18.967,23h-2.8l.493-2.8-2.8,0L13.375,23H10.567l.493-2.8-2.8,0,.494-2.8h2.8l.493-2.793h-2.8L9.741,11.8h2.8Zm1.319,8.4h2.8l.494-2.8h-2.8Z M24.023,20.9,25.408,23l4.615-7L25.408,9l-1.385,2.1L27.255,16Z"/></svg>ftl-dev <span class="ver">v{{version}}</span></a>
+    <a class="brand" href="#top"><img class="logo" src="assets/ftl-dev.png" alt="" width="28" height="28">ftl-dev <span class="ver">v{{version}}</span></a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#why"><span data-ui-lang="en" lang="en">Why ftl-dev</span><span data-ui-lang="ko" lang="ko">만드는 이유</span></a>
       <a href="#features"><span data-ui-lang="en" lang="en">Features</span><span data-ui-lang="ko" lang="ko">기능</span></a>

@@ -10,10 +10,7 @@ Project homepage: https://github.com/DevNathan/ftl-dev
 ---------------------------------------------------------------------------
 Third-party notices
 
-- FreeMarker is a trademark of the Apache Software Foundation. This project
-  is not affiliated with the ASF. Built-in/directive documentation text in
+- Apache FreeMarker and FreeMarker are trademarks of the Apache Software
+  Foundation. This is an independent project. Built-in/directive documentation text in
   extension/src/reference/freemarkerRef.ts is paraphrased from the Apache
   FreeMarker Manual (https://freemarker.apache.org/docs/) under Apache-2.0.
-
-- The ftl-dev file and listing icons are original project artwork. The PNG
-  listing icon is rendered from the SVG file icon.

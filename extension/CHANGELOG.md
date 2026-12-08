@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-08
+
+### Changed
+
+- Use the `${FTL}` icon in the extension listing, project site, and social preview.
+
+### Fixed
+
+- Keep rename edits within the selected symbol’s scope, including when imported members, properties, or other local declarations share the name.
+
+### Removed
+
+- Remove the bundled FreeMarker file icons and the `ftl-dev-icons` theme. File icons follow the editor's selected file icon theme.
+
+## [2.2.1] - 2026-12-04
+
+### Changed
+
+- Use `ftl-dev` as the extension display name and describe Apache FreeMarker support in the listing.
+- Use the existing ftl-dev project logo for the listing, file icons, README banner, and site.
+
 ## [2.2.0] - 2026-11-30
 
 ### Changed

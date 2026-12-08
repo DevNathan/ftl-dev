@@ -109,4 +109,22 @@ test("qualified hits preserve namespace prefix", () => {
   assert.strictEqual(replacementTextForHit("helper", "foo.bar"), "bar");
 });
 
+test("rename skips rendered text and string literals, including as a starting point", () => {
+  const text = '<#assign title = "title">title ${title}';
+  const edits = renameSymbolAt(text, text.indexOf("title"), "heading");
+  assert.strictEqual(edits?.length, 2);
+  assert.strictEqual(renameSymbolAt(text, text.indexOf('"title"') + 1, "heading"), undefined);
+});
+
+test("same-file rename preserves imported members, properties and other local scopes", () => {
+  const text = [
+    '<#import "lib.ftl" as lib>', '<#assign title = 1>', '${title} ${lib.title} ${obj.title}',
+    '<#macro box>', '<#local title = 2>', '${title}', '</#macro>',
+  ].join("\n");
+  const at = text.indexOf("title = 2");
+  assert.deepStrictEqual(renameSymbolAt(text, at, "heading")?.map(e => e.startOffset), [text.lastIndexOf("title"), at]);
+  assert.strictEqual(renameSymbolAt(text, text.indexOf("title = 1"), "heading")?.length, 2);
+  assert.strictEqual(renameSymbolAt(text, text.indexOf("lib.title") + 5, "heading"), undefined);
+});
+
 console.log("All rename unit tests passed.");

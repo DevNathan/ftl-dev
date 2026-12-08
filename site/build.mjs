@@ -56,6 +56,7 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, "public"), out, { recursive: true });
 writeFileSync(join(out, "index.html"), html);
 cpSync(join(here, "assets"), join(out, "assets"), { recursive: true });
+cpSync(join(here, "../extension/icons/ftl-dev.png"), join(out, "assets/ftl-dev.png"));
 writeFileSync(join(out, "playground.html"),
   readFileSync(join(here, "src/playground.html"), "utf8")
     .replaceAll("{{version}}", version).replaceAll("{{preferences}}", preferences));

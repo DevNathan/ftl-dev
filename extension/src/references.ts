@@ -1,7 +1,8 @@
 import { ftlCommentRanges, offsetInFtlComment } from "./comments";
-import { escapeRe } from "./scan";
+import { escapeRe, ftlCodeRanges, rangeCursor } from "./scan";
 import {
   FtlIndex,
+  findDefinitions,
   identifierAt,
   indexFtl,
   SymbolKind,
@@ -83,17 +84,24 @@ export function renameSymbolAt(
 
   const index = options.index ?? indexFtl(text);
   const comments = options.comments ?? ftlCommentRanges(text);
-  const simple = id.text.split(".").pop()!;
-  if (!hasRenameableDeclaration(index, simple)) {
+  // An imported member belongs to another document. A local declaration
+  // with the same spelling cannot authorize renaming that member.
+  if (id.text.includes(".") || !hasRenameableDeclaration(index, id.text)) {
     return undefined;
   }
-
-  const hits = findReferencesAt(text, offset, {
-    includeDeclaration: true,
-    index,
-    comments,
-  });
-  if (!hits || hits.length === 0) {
+  const binding = (at: number) => {
+    const sym = findDefinitions(index, id.text, at)[0];
+    return sym?.kind === "local" ? sym.scopeStart : sym?.kind;
+  };
+  const scope = binding(offset);
+  if (scope === undefined) return undefined;
+  const hits = findReferencesInText(text, id.text, { index, comments }).filter(hit =>
+    text.slice(hit.startOffset, hit.endOffset) === id.text &&
+    text[hit.startOffset - 1] !== "." &&
+    text[hit.startOffset - 1] !== "#" &&
+    binding(hit.startOffset) === scope
+  );
+  if (!hits.some(hit => hit.startOffset === id.start && hit.endOffset === id.end)) {
     return undefined;
   }
 
@@ -203,26 +211,25 @@ export function findReferencesInText(
     }
   }
 
-  const seen = new Set<string>();
-  const hits: ReferenceHit[] = [];
+  const inCode = rangeCursor(ftlCodeRanges(text));
+  const declOffsets = declarationOffsets(index, simple);
+  // A qualified hit and its bare suffix end at the same offset. Keep the
+  // complete name so an LSP WorkspaceEdit never contains overlapping edits.
+  const byEnd = new Map<number, ReferenceHit>();
   for (const n of names) {
     for (const hit of findNameOccurrences(text, n, comments)) {
-      const key = `${hit.startOffset}:${hit.endOffset}`;
-      if (seen.has(key)) {
-        continue;
-      }
-      seen.add(key);
-      hits.push(hit);
+      if (!inCode(hit.startOffset) && !declOffsets.has(hit.startOffset)) continue;
+      const existing = byEnd.get(hit.endOffset);
+      if (!existing || hit.startOffset < existing.startOffset) byEnd.set(hit.endOffset, hit);
     }
   }
 
-  hits.sort((a, b) => a.startOffset - b.startOffset);
+  const hits = [...byEnd.values()].sort((a, b) => a.startOffset - b.startOffset);
 
   if (includeDeclaration) {
     return hits;
   }
 
-  const declOffsets = declarationOffsets(index, simple);
   return hits.filter((h) => {
     // Skip if the hit's name span starts at a declaration name offset.
     // For `ns.sym`, the simple name may start later in the match.

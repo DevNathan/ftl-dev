@@ -6,7 +6,7 @@
 
 import * as fs from "fs";
 import * as path from "path";
-import { pathToFileURL } from "url";
+import { fileURLToPath, pathToFileURL } from "url";
 import {
   CompletionItem,
   CompletionItemKind,
@@ -22,6 +22,7 @@ import {
   Range,
   SymbolKind,
   TextDocumentSyncKind,
+  TextEdit,
   TextDocuments,
 } from "vscode-languageserver";
 import { TextDocument } from "vscode-languageserver-textdocument";
@@ -30,7 +31,10 @@ import {
   buildCompletions,
   completionContext,
 } from "../../extension/src/catalog";
-import { validateFtl } from "../../extension/src/diagnostics";
+import { validateFtl, type ValidateFtlOptions } from "../../extension/src/diagnostics";
+import {
+  DataModelRootsCache, FTL_DATA_MODEL_FILENAME, mergeDataModelAllowlist, rootsForTemplatePath,
+} from "../../extension/src/dataModelFile";
 import { ftlCommentRanges, offsetInFtlComment } from "../../extension/src/comments";
 import { ftldocTagHoverAt } from "../../extension/src/ftldocHover";
 import { paramDocumentation } from "../../extension/src/directiveParams";
@@ -50,7 +54,12 @@ import {
 } from "../../extension/src/context/hoverAtCursor";
 import { collectImportSymbols } from "../../extension/src/imports";
 import { buildOutlineFromIndex } from "../../extension/src/outline";
-import { findReferencesAt } from "../../extension/src/references";
+import { findReferencesAt, renameSymbolAt } from "../../extension/src/references";
+import { linkedTagNameRanges } from "../../extension/src/linkedEditing";
+import { FTL_SEMANTIC_TOKEN_TYPES, semanticTokensForDocument } from "../../extension/src/semanticTokens";
+import { searchWorkspaceSymbols } from "../../extension/src/workspaceSymbols";
+import { completionDocumentation } from "./completionDocumentation";
+import { workspaceTemplates } from "./workspaceTemplates";
 import { signatureHelpAt } from "../../extension/src/signatureHelp";
 import {
   findDefinitions,
@@ -82,6 +91,7 @@ function rangeFromOffset(
 function ftlKindToLsp(kind: FtlSymbolKind): SymbolKind {
   switch (kind) {
     case "macro":
+      return SymbolKind.Method;
     case "function":
       return SymbolKind.Function;
     case "assign":
@@ -103,52 +113,115 @@ function resolveImportPath(fromUri: string, refPath: string): string {
 }
 
 function fileUrlToPath(uri: string): string {
-  let p = uri.replace(/^file:\/\//, "");
-  if (process.platform === "win32" && /^\/[A-Za-z]:/.test(p)) {
-    p = p.slice(1);
-  }
-  return decodeURIComponent(p);
-}
-
-function pathToFileUrl(fsPath: string): string {
-  let p = path.resolve(fsPath).replace(/\\/g, "/");
-  if (!p.startsWith("/")) {
-    p = "/" + p;
-  }
-  return "file://" + p;
-}
-
-function readFileSyncSafe(fsPath: string): string | undefined {
-  try {
-    return fs.readFileSync(fsPath, "utf8");
-  } catch {
-    return undefined;
-  }
+  return uri.startsWith("file:") ? fileURLToPath(uri) : uri;
 }
 
 export function startFtlLanguageServer(connection: Connection): void {
   const documents = new TextDocuments(TextDocument);
 
-  connection.onInitialize((): InitializeResult => ({
-    capabilities: {
-      textDocumentSync: TextDocumentSyncKind.Incremental,
-      completionProvider: {
-        triggerCharacters: ["#", "?", ".", " ", "("],
+  let snippets = false;
+  let completionFormat: MarkupKind | undefined;
+  let roots: string[] = [];
+  let validation: ValidateFtlOptions = {};
+  const models = new DataModelRootsCache();
+  const watchers: fs.FSWatcher[] = [];
+
+  function workspaceRoot(doc: TextDocument): string | undefined {
+    if (!doc.uri.startsWith("file:")) return undefined;
+    const file = fileURLToPath(doc.uri);
+    return roots.find(root => {
+      const rel = path.relative(root, file);
+      return !path.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path.sep);
+    });
+  }
+
+  function validationFor(doc: TextDocument): ValidateFtlOptions {
+    if (!validation.strictVariables) return validation;
+    const root = workspaceRoot(doc);
+    if (!root) return validation;
+    const model = models.getOrLoad(root, () => {
+      const file = path.join(root, FTL_DATA_MODEL_FILENAME);
+      try {
+        return { kind: "ok", text: fs.readFileSync(file, "utf8") };
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code === "ENOENT") return { kind: "missing" };
+        return { kind: "unreadable", reason: String(err) };
+      }
+    }, reason => connection.console.warn(root + ": " + reason));
+    const names = rootsForTemplatePath(model, path.relative(root, fileURLToPath(doc.uri)));
+    return { ...validation, dataModel: mergeDataModelAllowlist(validation.dataModel ?? [], names) };
+  }
+
+
+  async function readTemplate(fsPath: string): Promise<string | undefined> {
+    return documents.get(pathToFileURL(fsPath).href)?.getText()
+      ?? fs.promises.readFile(fsPath, "utf8").catch(() => undefined);
+  }
+
+  connection.onInitialize((params): InitializeResult => {
+    const itemCapabilities = params.capabilities.textDocument?.completion?.completionItem;
+    snippets = itemCapabilities?.snippetSupport === true;
+    completionFormat = itemCapabilities?.documentationFormat?.find(
+      kind => kind === MarkupKind.Markdown || kind === MarkupKind.PlainText
+    );
+    const folders = params.workspaceFolders?.map(f => f.uri) ?? (params.rootUri ? [params.rootUri] : []);
+    roots = folders.filter(uri => uri.startsWith("file:")).map(fileUrlToPath).sort((a, b) => b.length - a.length);
+    const opts = params.initializationOptions ?? {};
+    validation = {
+      strictVariables: opts.strictVariables === true,
+      dataModel: Array.isArray(opts.dataModel) ? opts.dataModel.filter((x: unknown) => typeof x === "string") : [],
+      ftldocParams: opts.ftldoc?.validateParams !== false,
+    };
+    return {
+      capabilities: {
+        textDocumentSync: TextDocumentSyncKind.Incremental,
+        completionProvider: {
+          triggerCharacters: ["#", "?", ".", "<", "[", "/", " ", "("],
+        },
+        hoverProvider: true,
+        definitionProvider: true,
+        referencesProvider: true,
+        documentSymbolProvider: true,
+        signatureHelpProvider: {
+          triggerCharacters: ["(", ",", "="],
+        },
+        renameProvider: true,
+        workspaceSymbolProvider: true,
+        linkedEditingRangeProvider: true,
+        semanticTokensProvider: {
+          legend: { tokenTypes: [...FTL_SEMANTIC_TOKEN_TYPES], tokenModifiers: [] },
+          full: true,
+        },
+        documentLinkProvider: { resolveProvider: false },
       },
-      hoverProvider: true,
-      definitionProvider: true,
-      referencesProvider: true,
-      documentSymbolProvider: true,
-      signatureHelpProvider: {
-        triggerCharacters: ["(", ",", "="],
-      },
-      documentLinkProvider: { resolveProvider: false },
-    },
-  }));
+    };
+  });
+
+  connection.onInitialized(() => {
+    if (!validation.strictVariables) return;
+    for (const root of roots) {
+      try {
+        const watcher = fs.watch(root, { persistent: false }, (_, name) => {
+          if (name && name !== FTL_DATA_MODEL_FILENAME) return;
+          models.invalidate(root);
+          for (const doc of documents.all()) {
+            if (workspaceRoot(doc) === root) publishDiagnostics(doc);
+          }
+        });
+        watcher.on("error", err => connection.console.warn(String(err)));
+        watchers.push(watcher);
+      } catch (err) {
+        connection.console.warn(String(err));
+      }
+    }
+  });
+  connection.onShutdown(() => {
+    for (const watcher of watchers) watcher.close();
+  });
 
   function publishDiagnostics(doc: TextDocument): void {
     const text = doc.getText();
-    const diags: Diagnostic[] = validateFtl(text).map((d) => {
+    const diags: Diagnostic[] = validateFtl(text, validationFor(doc)).map((d) => {
       const start = offsetToLineCharacter(text, d.offset);
       const end = offsetToLineCharacter(text, d.offset + d.length);
       return Diagnostic.create(
@@ -167,7 +240,6 @@ export function startFtlLanguageServer(connection: Connection): void {
   }
 
   documents.onDidChangeContent((e) => publishDiagnostics(e.document));
-  documents.onDidOpen((e) => publishDiagnostics(e.document));
   documents.onDidClose((e) => {
     connection.sendDiagnostics({ uri: e.document.uri, diagnostics: [] });
   });
@@ -179,13 +251,14 @@ export function startFtlLanguageServer(connection: Connection): void {
     }
     const text = doc.getText();
     const offset = posToOffset(doc, params.position);
+    if (offsetInFtlComment(offset, ftlCommentRanges(text))) return [];
     const before = text.slice(0, offset);
     const ctx = completionContext(before);
     const index = indexFtl(text);
     const { byNs } = await collectImportSymbols(
       fileUrlToPath(doc.uri),
       index,
-      async (fsPath) => readFileSyncSafe(fsPath)
+      readTemplate
     );
 
     // Same entries as the VS Code provider, incl. ftldoc documentation (0038).
@@ -202,15 +275,13 @@ export function startFtlLanguageServer(connection: Connection): void {
               : CompletionItemKind.Variable,
         detail: c.detail,
         documentation: c.documentation
-          ? { kind: MarkupKind.Markdown, value: c.documentation }
+          ? completionDocumentation(c.documentation, completionFormat)
           : undefined,
       };
-      if (c.insertText) {
-        item.insertText = c.insertText;
-        if (c.insertAsSnippet) {
-          item.insertTextFormat = InsertTextFormat.Snippet;
-        }
-      }
+      const asSnippet = c.insertAsSnippet && snippets && text[offset] !== "(";
+      const insert = c.insertAsSnippet && !asSnippet ? c.label : c.insertText ?? c.label;
+      item.textEdit = TextEdit.replace(Range.create(doc.positionAt(offset - ctx.prefix.length), params.position), insert);
+      if (asSnippet) item.insertTextFormat = InsertTextFormat.Snippet;
       return item;
     });
   });
@@ -240,8 +311,7 @@ export function startFtlLanguageServer(connection: Connection): void {
         return undefined;
       }
       const targetPath = resolveImportPath(doc.uri, ref.path);
-      const open = documents.get(pathToFileURL(targetPath).href);
-      const target = open?.getText() ?? readFileSyncSafe(targetPath);
+      const target = await readTemplate(targetPath);
       const md = templatePathHover(ref.path, target);
       return md
         ? {
@@ -283,7 +353,7 @@ export function startFtlLanguageServer(connection: Connection): void {
     const { byNs } = await collectImportSymbols(
       fileUrlToPath(doc.uri),
       index,
-      async (fsPath) => readFileSyncSafe(fsPath)
+      readTemplate
     );
     const md = symbolHoverAt(text, offset, index, byNs);
     if (!md) {
@@ -292,7 +362,7 @@ export function startFtlLanguageServer(connection: Connection): void {
     return { contents: { kind: MarkupKind.Markdown, value: md } };
   });
 
-  connection.onDefinition((params): Location[] | undefined => {
+  connection.onDefinition(async (params): Promise<Location[] | undefined> => {
     const doc = documents.get(params.textDocument.uri);
     if (!doc) {
       return undefined;
@@ -304,15 +374,6 @@ export function startFtlLanguageServer(connection: Connection): void {
       return undefined;
     }
     const index = indexFtl(text);
-    const local = findDefinitions(index, id.text);
-    if (local.length > 0) {
-      return local.map((s) =>
-        Location.create(
-          doc.uri,
-          rangeFromOffset(text, s.nameOffset, s.nameLength)
-        )
-      );
-    }
     const parts = id.text.split(".");
     if (parts.length === 2) {
       const [ns, sym] = parts as [string, string];
@@ -321,10 +382,10 @@ export function startFtlLanguageServer(connection: Connection): void {
       );
       if (imp) {
         const targetPath = resolveImportPath(doc.uri, imp.path);
-        const targetText = readFileSyncSafe(targetPath);
+        const targetText = await readTemplate(targetPath);
         if (targetText) {
           const remote = findDefinitions(indexFtl(targetText), sym);
-          const uri = pathToFileUrl(targetPath);
+          const uri = pathToFileURL(targetPath).href;
           return remote.map((s) =>
             Location.create(
               uri,
@@ -334,7 +395,54 @@ export function startFtlLanguageServer(connection: Connection): void {
         }
       }
     }
+    const local = findDefinitions(index, id.text, offset);
+    if (parts.length === 1 && local.length > 0) {
+      return local.map((s) =>
+        Location.create(
+          doc.uri,
+          rangeFromOffset(text, s.nameOffset, s.nameLength)
+        )
+      );
+    }
     return undefined;
+  });
+
+  connection.onRenameRequest(params => {
+    const doc = documents.get(params.textDocument.uri);
+    if (!doc) return null;
+    const edits = renameSymbolAt(doc.getText(), doc.offsetAt(params.position), params.newName);
+    if (!edits?.length) return null;
+    return { changes: { [doc.uri]: edits.map(edit => TextEdit.replace(
+      Range.create(doc.positionAt(edit.startOffset), doc.positionAt(edit.endOffset)), edit.newText
+    )) } };
+  });
+
+  connection.languages.onLinkedEditingRange(params => {
+    const doc = documents.get(params.textDocument.uri);
+    if (!doc) return null;
+    const pair = linkedTagNameRanges(doc.getText(), doc.offsetAt(params.position));
+    return pair ? {
+      ranges: pair.ranges.map(([start, end]) => Range.create(doc.positionAt(start), doc.positionAt(end))),
+      wordPattern: pair.wordPattern.source,
+    } : null;
+  });
+
+  connection.languages.semanticTokens.on(async params => {
+    const doc = documents.get(params.textDocument.uri);
+    if (!doc) return { data: [] };
+    const data = await semanticTokensForDocument(doc.getText(), fileUrlToPath(doc.uri), readTemplate);
+    return { data: Array.from(data) };
+  });
+
+  connection.onWorkspaceSymbol(async (params, token) => {
+    const templates = await workspaceTemplates(roots, documents.all(), token);
+    return searchWorkspaceSymbols(params.query, [...templates.values()], {
+      isCancelled: () => token.isCancellationRequested,
+    }).map(hit => ({
+      name: hit.name,
+      kind: ftlKindToLsp(hit.kind),
+      location: Location.create(hit.uri, rangeFromOffset(templates.get(hit.uri)!.text, hit.nameOffset, hit.nameLength)),
+    }));
   });
 
   connection.onReferences((params) => {
@@ -388,7 +496,7 @@ export function startFtlLanguageServer(connection: Connection): void {
     const { byNs } = await collectImportSymbols(
       fileUrlToPath(doc.uri),
       local,
-      async (fsPath) => readFileSyncSafe(fsPath)
+      readTemplate
     );
     const help = signatureHelpAt(text, offset, { local, byNs });
     if (!help) {
@@ -429,7 +537,7 @@ export function startFtlLanguageServer(connection: Connection): void {
     const index = indexFtl(text);
     return index.pathRefs.map((ref) => ({
       range: rangeFromOffset(text, ref.pathOffset, ref.pathLength),
-      target: pathToFileUrl(resolveImportPath(doc.uri, ref.path)),
+      target: pathToFileURL(resolveImportPath(doc.uri, ref.path)).href,
     }));
   });
 
