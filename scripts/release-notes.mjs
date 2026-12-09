@@ -34,6 +34,7 @@ console.log(`${changes}
 
 ## Install
 
+- In VS Code, search Extensions for [\`nathan-0910.ftl-dev\`](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev).
 - In an editor that uses [Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev), search Extensions for \`nathan-0910.ftl-dev\`.
 - To install manually, download [\`${vsix}\`](${repo}/releases/download/${encodedTag}/${encodeURIComponent(vsix)}) and choose **Install from VSIX…**.
 

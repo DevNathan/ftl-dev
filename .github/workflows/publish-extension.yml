@@ -1,5 +1,5 @@
-# Release the CodeOSS-compatible VSIX to GitHub Releases and Open VSX.
-# Set the OVSX_PAT Actions secret to enable Open VSX publishing.
+# Release one VSIX to GitHub Releases, Open VSX, and Visual Studio Marketplace.
+# Configure Marketplace Trusted Publishing and OVSX_PAT as documented in docs/publishing.md.
 # Tag vX.Y.Z must match extension/package.json version X.Y.Z.
 
 name: Publish Extension
@@ -13,12 +13,16 @@ concurrency:
   group: release-vsix-${{ github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      vsix_file: ${{ steps.package.outputs.file }}
+      artifact_name: ${{ steps.package.outputs.artifact_name }}
     defaults:
       run:
         working-directory: extension
@@ -58,6 +62,7 @@ jobs:
           npm run package -- --out "$VSIX"
           test -f "$VSIX"
           echo "file=$VSIX" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=ftl-dev-vsix-${GITHUB_REF_NAME}-run-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
       - name: Attach VSIX to GitHub Release
         working-directory: .
@@ -76,16 +81,50 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ftl-dev-vsix-${{ github.ref_name }}-run-${{ github.run_attempt }}
+          name: ${{ steps.package.outputs.artifact_name }}
           path: extension/${{ steps.package.outputs.file }}
+          if-no-files-found: error
+
+  open-vsx:
+    name: Publish to Open VSX
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.release.outputs.artifact_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-          VSIX_FILE: ${{ steps.package.outputs.file }}
+          VSIX_FILE: ${{ needs.release.outputs.vsix_file }}
         run: |
           if [ -z "${OVSX_PAT:-}" ]; then
             echo "::warning::OVSX_PAT is not configured. Open VSX publishing was skipped."
             exit 0
           fi
           npx --yes ovsx@1.4.0 publish "$VSIX_FILE" --skip-duplicate
+
+  visual-studio-marketplace:
+    name: Publish to Visual Studio Marketplace
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.release.outputs.artifact_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Publish with Trusted Publishing
+        env:
+          VSIX_FILE: ${{ needs.release.outputs.vsix_file }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_FILE" --skip-duplicate

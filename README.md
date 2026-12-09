@@ -2,16 +2,16 @@
 
 # ftl-dev
 
-Apache FreeMarker support for CodeOSS editors. Jump from a macro call to its definition, catch mismatched FTL blocks while editing, and read a template's ftldoc from its import path.
+Apache FreeMarker support for VS Code and CodeOSS editors. Jump from a macro call to its definition, catch mismatched FTL blocks while editing, and read a template's ftldoc from its import path.
 
 [Project site](https://devnathan.github.io/ftl-dev/) · [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) · [Changelog](extension/CHANGELOG.md)
 
 ## Install
 
-1. **CodeOSS editors with Open VSX:** search Extensions for [ftl-dev](https://open-vsx.org/extension/nathan-0910/ftl-dev), extension ID `nathan-0910.ftl-dev`.
-2. **Manual installation:** download the VSIX from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…** in your editor.
-
-The extension is unavailable in Microsoft VS Code's Visual Studio Marketplace. For Vim or Neovim, see [ftl-dev.vim](https://github.com/DevNathan/ftl-dev.vim).
+- **VS Code** — Search Extensions for [ftl-dev](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev), extension ID `nathan-0910.ftl-dev`.
+- **CodeOSS editors with Open VSX** — Search for [ftl-dev on Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev).
+- **Manual installation** — Download the VSIX from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
+- **Vim and Neovim** — Use [ftl-dev.vim](https://github.com/DevNathan/ftl-dev.vim).
 
 ## What it supports
 

@@ -42,9 +42,9 @@ Use `@requires` for data or dependencies, `@exports` for public macros and funct
 
 ## Install
 
+- In VS Code, search Extensions for [`nathan-0910.ftl-dev`](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev).
 - In a CodeOSS-family editor that uses [Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev), search Extensions for `nathan-0910.ftl-dev`.
 - For a manual install, download the VSIX from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
-- ftl-dev is unavailable in Microsoft VS Code's Visual Studio Marketplace.
 
 To customize FreeMarker file icons, choose a file icon theme that supports
 `.ftl`, `.ftlh`, and `.ftlx`.

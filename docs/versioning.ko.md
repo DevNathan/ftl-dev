@@ -27,6 +27,6 @@
 1. `extension/package.json` 버전을 올린다.
 2. `extension/CHANGELOG.md`를 해당 버전과 날짜로 갱신한다.
 3. `main`에 커밋하고 push한다.
-4. 버전과 일치하는 `vX.Y.Z` 태그를 push한다. GitHub Actions가 검사하고 VSIX를 빌드해 GitHub Release에 첨부한 뒤 Open VSX에도 게시한다.
+4. 버전과 일치하는 `vX.Y.Z` 태그를 push한다. GitHub Actions가 검사하고 VSIX를 빌드해 GitHub Release에 첨부한 뒤 Open VSX와 Visual Studio Marketplace에 게시한다.
 
 브랜치 push는 CI만 실행하며 VSIX 릴리스를 만들지 않는다. WIP 커밋에서는 버전을 올리지 않고, 배포 준비 때 올린다.

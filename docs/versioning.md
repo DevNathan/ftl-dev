@@ -2,7 +2,7 @@
 
 The canonical version is `extension/package.json` → `version`. A release tag must match it exactly: package version `1.0.3` uses tag `v1.0.3`.
 
-See [publishing.md](publishing.md) for the GitHub Releases and Open VSX workflow.
+See [publishing.md](publishing.md) for the GitHub Releases, Open VSX, and Visual Studio Marketplace workflow.
 
 ## Version scheme
 
@@ -41,6 +41,6 @@ Before creating a release:
 1. Bump `extension/package.json` to a new version.
 2. Update `extension/CHANGELOG.md` and move the release notes under that version and date.
 3. Commit and push the release preparation to `main`.
-4. Push the matching `vX.Y.Z` tag. The workflow checks the version, runs checks, and packages the VSIX for GitHub Releases and Open VSX.
+4. Push the matching `vX.Y.Z` tag. The workflow checks the version, runs checks, and packages the VSIX for GitHub Releases, Open VSX, and Visual Studio Marketplace.
 
 Pushing a branch alone runs CI and does not create a downloadable release. WIP commits do not need a version bump; bump when preparing a release.
