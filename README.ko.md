@@ -8,9 +8,9 @@ VS Code와 CodeOSS 계열 편집기용 Apache FreeMarker 확장입니다. 매크
 
 ## 설치
 
-- **VS Code**에서는 확장 탭에서 [ftl-dev](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev) 또는 `nathan-0910.ftl-dev`를 검색하세요.
+- **VS Code**에서는 확장 탭에서 [ftl-dev (freemarker)](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker) 또는 `nathan-0910.ftl-dev-freemarker`를 검색하세요.
 - **Open VSX를 쓰는 CodeOSS 계열 편집기**에서는 [ftl-dev](https://open-vsx.org/extension/nathan-0910/ftl-dev)를 검색하세요.
-- **직접 설치**하려면 [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases)에서 VSIX를 내려받고 **Install from VSIX…**를 선택하세요.
+- **직접 설치**하려면 [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases)에서 편집기에 맞는 VSIX를 내려받고 **Install from VSIX…**를 선택하세요.
 - **Vim과 Neovim**에서는 [ftl-dev.vim](https://github.com/DevNathan/ftl-dev.vim)을 사용하세요.
 
 ## 주요 기능

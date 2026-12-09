@@ -29,13 +29,14 @@ const repo = `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${process
 const anchor = `${version} - ${heading[2]}`.toLowerCase().replace(/[^\w -]/g, "").replaceAll(" ", "-");
 const encodedTag = encodeURIComponent(tag);
 const vsix = `ftl-dev-${version}.vsix`;
+const marketplaceVsix = `ftl-dev-freemarker-${version}.vsix`;
 
 console.log(`${changes}
 
 ## Install
 
-- In VS Code, search Extensions for [\`nathan-0910.ftl-dev\`](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev).
+- In VS Code, search Extensions for [\`nathan-0910.ftl-dev-freemarker\`](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker).
 - In an editor that uses [Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev), search Extensions for \`nathan-0910.ftl-dev\`.
-- To install manually, download [\`${vsix}\`](${repo}/releases/download/${encodedTag}/${encodeURIComponent(vsix)}) and choose **Install from VSIX…**.
+- To install manually, choose **Install from VSIX…** and select [\`${marketplaceVsix}\`](${repo}/releases/download/${encodedTag}/${encodeURIComponent(marketplaceVsix)}) for VS Code or [\`${vsix}\`](${repo}/releases/download/${encodedTag}/${encodeURIComponent(vsix)}) for Open VSX editors.
 
 [Full changelog](${repo}/blob/${encodedTag}/extension/CHANGELOG.md#${anchor})`);

@@ -1,4 +1,4 @@
-# Release one VSIX to GitHub Releases, Open VSX, and Visual Studio Marketplace.
+# Release the Open VSX and Visual Studio Marketplace packages from the same tag.
 # Configure Marketplace Trusted Publishing and OVSX_PAT as documented in docs/publishing.md.
 # Tag vX.Y.Z must match extension/package.json version X.Y.Z.
 
@@ -22,6 +22,7 @@ jobs:
       contents: write
     outputs:
       vsix_file: ${{ steps.package.outputs.file }}
+      marketplace_file: ${{ steps.package.outputs.marketplace_file }}
       artifact_name: ${{ steps.package.outputs.artifact_name }}
     defaults:
       run:
@@ -55,26 +56,32 @@ jobs:
           npm ci
           npm test
 
-      - name: Package VSIX
+      - name: Package VSIX files
         id: package
         run: |
           VSIX="ftl-dev-${GITHUB_REF_NAME#v}.vsix"
+          MARKETPLACE_VSIX="ftl-dev-freemarker-${GITHUB_REF_NAME#v}.vsix"
           npm run package -- --out "$VSIX"
+          node ../scripts/package-marketplace.mjs "$MARKETPLACE_VSIX"
           test -f "$VSIX"
+          test -f "$MARKETPLACE_VSIX"
           echo "file=$VSIX" >> "$GITHUB_OUTPUT"
+          echo "marketplace_file=$MARKETPLACE_VSIX" >> "$GITHUB_OUTPUT"
           echo "artifact_name=ftl-dev-vsix-${GITHUB_REF_NAME}-run-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
 
-      - name: Attach VSIX to GitHub Release
+      - name: Attach VSIX files to GitHub Release
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           VSIX_FILE: ${{ steps.package.outputs.file }}
+          MARKETPLACE_FILE: ${{ steps.package.outputs.marketplace_file }}
         run: |
           TAG="${GITHUB_REF_NAME}"
+          artifacts=("extension/$VSIX_FILE" "extension/$MARKETPLACE_FILE")
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "extension/$VSIX_FILE" --clobber
+            gh release upload "$TAG" "${artifacts[@]}" --clobber
           else
-            gh release create "$TAG" "extension/$VSIX_FILE" \
+            gh release create "$TAG" "${artifacts[@]}" \
               --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
 
@@ -82,7 +89,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.artifact_name }}
-          path: extension/${{ steps.package.outputs.file }}
+          path: |
+            extension/${{ steps.package.outputs.file }}
+            extension/${{ steps.package.outputs.marketplace_file }}
           if-no-files-found: error
 
   open-vsx:
@@ -126,5 +135,5 @@ jobs:
 
       - name: Publish with Trusted Publishing
         env:
-          VSIX_FILE: ${{ needs.release.outputs.vsix_file }}
+          VSIX_FILE: ${{ needs.release.outputs.marketplace_file }}
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX_FILE" --skip-duplicate

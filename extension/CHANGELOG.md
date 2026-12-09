@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.2.4] - 2026-12-09
+
+### Changed
+
+- Publish to Visual Studio Marketplace as `ftl-dev (freemarker)` under `nathan-0910.ftl-dev-freemarker`. Open VSX updates continue under `nathan-0910.ftl-dev`.
+
 ## [2.2.3] - 2026-12-09
 
 ### Changed

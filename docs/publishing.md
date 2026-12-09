@@ -1,6 +1,11 @@
 # ftl-dev extension releases
 
-A matching version tag builds one VSIX for [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases), [Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev), and [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev).
+A matching version tag builds both VSIX packages from the same source and attaches them to [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases).
+
+| Registry | Extension ID | Release file |
+|---|---|---|
+| [Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev) | `nathan-0910.ftl-dev` | `ftl-dev-X.Y.Z.vsix` |
+| [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker) | `nathan-0910.ftl-dev-freemarker` | `ftl-dev-freemarker-X.Y.Z.vsix` |
 
 ## One-time publishing setup
 
@@ -33,8 +38,8 @@ For Open VSX, set the `OVSX_PAT` GitHub Actions secret to a token with publishin
    rm -f "$notes_file"
    ```
 
-4. GitHub Actions checks the version and changelog, tests the extension, and attaches the VSIX to the GitHub Release. The Open VSX and Marketplace jobs independently publish the saved Actions artifact. Use **Re-run failed jobs** to retry a failed publication with the same artifact. Both registries skip an already-published version.
+4. GitHub Actions checks the version and changelog, tests the extension, and attaches both VSIX packages to the GitHub Release. The Open VSX and Marketplace jobs each publish their own VSIX from the saved Actions artifact. Use **Re-run failed jobs** to retry a failed publication with the same artifact. Both registries skip an already-published version.
 
 ## Install
 
-Search for `nathan-0910.ftl-dev` in VS Code or an editor that uses Open VSX. For a manual install, download a `.vsix` from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
+Search Extensions for the ID listed for your registry. For a manual install, download the corresponding VSIX and choose **Install from VSIX…**.

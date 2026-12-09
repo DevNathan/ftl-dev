@@ -8,9 +8,9 @@ Apache FreeMarker support for VS Code and CodeOSS editors. Jump from a macro cal
 
 ## Install
 
-- **VS Code** — Search Extensions for [ftl-dev](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev), extension ID `nathan-0910.ftl-dev`.
+- **VS Code** — Search Extensions for [ftl-dev (freemarker)](https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker), extension ID `nathan-0910.ftl-dev-freemarker`.
 - **CodeOSS editors with Open VSX** — Search for [ftl-dev on Open VSX](https://open-vsx.org/extension/nathan-0910/ftl-dev).
-- **Manual installation** — Download the VSIX from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
+- **Manual installation** — Download the VSIX for your editor from [GitHub Releases](https://github.com/DevNathan/ftl-dev/releases) and choose **Install from VSIX…**.
 - **Vim and Neovim** — Use [ftl-dev.vim](https://github.com/DevNathan/ftl-dev.vim).
 
 ## What it supports

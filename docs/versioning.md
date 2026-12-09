@@ -22,7 +22,7 @@ Starting with `1.0.0`, these are public API and only change in a MAJOR release (
 
 | Surface | Current value |
 |---------|---------------|
-| Extension id | `nathan-0910.ftl-dev` |
+| Extension id | Open VSX `nathan-0910.ftl-dev`; Visual Studio Marketplace `nathan-0910.ftl-dev-freemarker` |
 | Language id / file extensions | `freemarker` / `.ftl`, `.ftlh`, `.ftlx` |
 | Grammar scope name | `text.html.freemarker` |
 | Settings keys | `ftl-dev.strictVariables`, `ftl-dev.dataModel`, `ftl-dev.ftldoc.validateParams` |
@@ -41,6 +41,6 @@ Before creating a release:
 1. Bump `extension/package.json` to a new version.
 2. Update `extension/CHANGELOG.md` and move the release notes under that version and date.
 3. Commit and push the release preparation to `main`.
-4. Push the matching `vX.Y.Z` tag. The workflow checks the version, runs checks, and packages the VSIX for GitHub Releases, Open VSX, and Visual Studio Marketplace.
+4. Push the matching `vX.Y.Z` tag. The workflow checks the version, runs tests, and builds the Open VSX and Visual Studio Marketplace packages for the GitHub Release.
 
 Pushing a branch alone runs CI and does not create a downloadable release. WIP commits do not need a version bump; bump when preparing a release.

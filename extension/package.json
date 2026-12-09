@@ -2,7 +2,7 @@
   "name": "ftl-dev",
   "displayName": "ftl-dev",
   "description": "Editor tools for Apache FreeMarker templates in Visual Studio Code. While you type, ftl-dev can insert closing tags and adjust indentation.",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "publisher": "nathan-0910",
   "license": "Apache-2.0",
   "icon": "icons/ftl-dev.png",
