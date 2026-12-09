@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.2.3] - 2026-12-09
+
 ### Changed
 
 - Restore automated publishing to Visual Studio Marketplace.
