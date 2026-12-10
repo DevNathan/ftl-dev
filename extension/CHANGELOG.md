@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-10
+
+### Added
+
+- Go to Definition and hover now follow function and macro calls across literal `#include` chains. Both use the declaration visible at the call site, including definitions supplied by a parent or an earlier sibling include. When multiple entry templates supply different definitions, you can choose a destination and read each declaration’s ftldoc.
+- The browser playground supports the same include navigation and hover documentation.
+
+### Changed
+
+- The project site now links to the VS Code, Open VSX and Vim/Neovim installation paths and demonstrates definition tracing, ftldoc, diagnostics and syntax highlighting with interactive FTL examples.
+
 ## [2.2.4] - 2026-12-09
 
 ### Changed

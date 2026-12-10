@@ -8,9 +8,11 @@ const bundle = await build({
   entryPoints: [fileURLToPath(new URL("../src/playground-language.ts", import.meta.url))],
   bundle: true, write: false, platform: "node", format: "esm",
 });
-const { analyze, completionsAt, definitionAt, hoverAt, resolveFile } =
+const { analyze, completionsAt, definitionsAt, hoverAt, resolveFile } =
   await import("data:text/javascript;base64," + Buffer.from(bundle.outputFiles[0].text).toString("base64"));
 const fixture = (path) => readFileSync(new URL("../../tests/fixtures/" + path, import.meta.url), "utf8");
+
+const definitionAt = (...args) => definitionsAt(...args)[0];
 
 test("editing the site's switch example clears its diagnostic", () => {
   const source = readFileSync(new URL("../src/samples/diag.ftl", import.meta.url), "utf8");
@@ -82,4 +84,23 @@ test("virtual paths stay local and malformed paths do not break analysis", () =>
   const files = new Map([["main.ftl", text]]);
   const data = analyze("main.ftl", files, false);
   assert.equal(hoverAt(data, "main.ftl", files, text.indexOf("dynamic")), undefined);
+});
+
+
+test("include callers resolve sibling ftldoc from both entry points and updated buffers", () => {
+  const files = new Map([
+    ["a.ftl", '<#include "lib.ftl"><#include "body.ftl">'],
+    ["b.ftl", '<#include "other.ftl"><#include "body.ftl">'],
+    ["lib.ftl", '<#-- First documentation -->\n<#function f><#return 1></#function>'],
+    ["other.ftl", '<#-- Second documentation -->\n<#function f><#return 2></#function>'],
+    ["body.ftl", '${f()}'],
+  ]);
+  const data = analyze("body.ftl", files, false);
+  const hits = () => definitionsAt(data, "body.ftl", files, 2).map(d => d.file);
+  assert.deepEqual(hits(), ["lib.ftl", "other.ftl"]);
+  const md = hoverAt(data, "body.ftl", files, 2).markdown;
+  assert.match(md, /First documentation/);
+  assert.match(md, /Second documentation/);
+  files.delete("a.ftl");
+  assert.deepEqual(hits(), ["other.ftl"]);
 });

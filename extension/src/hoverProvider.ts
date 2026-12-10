@@ -1,3 +1,5 @@
+import { includeHover } from "./includeNavigation";
+import { includedCalls } from "./vscodeIncludes";
 import * as vscode from "vscode";
 import { sharedDocCache } from "./docCache";
 import { paramDocumentation } from "./directiveParams";
@@ -94,6 +96,9 @@ export class FtlHoverProvider implements vscode.HoverProvider {
     if (!identifierAt(text, offset)) {
       return undefined;
     }
+
+    const included = includeHover(await includedCalls(document, offset), document.uri.fsPath);
+    if (included) return new vscode.Hover(new vscode.MarkdownString(included));
 
     const cached = await sharedDocCache.getWithImports(
       document.uri.toString(),

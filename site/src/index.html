@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>{{preferences}}</script>
 <title>ftl-dev · Editor tools for Apache FreeMarker</title>
-<meta name="description" content="Tools for editing Apache FreeMarker templates in CodeOSS, Vim and Neovim, with navigation, completion, diagnostics and documentation.">
+<meta name="description" content="Tools for editing Apache FreeMarker templates in VS Code, CodeOSS, Vim and Neovim, with navigation, completion, diagnostics and documentation.">
 <meta property="og:title" content="ftl-dev {{version}} · Editor tools for Apache FreeMarker">
 <meta property="og:description" content="Write and maintain FTL code with navigation, completion, diagnostics and documentation in your editor.">
 <meta property="og:type" content="website">
@@ -18,10 +18,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f7f9fc;
+  --bg: #faf7f0;
   --bg-elev: #ffffff;
   --bg-soft: #eef3fa;
-  --fg: #0d1b2e;
+  --fg: #232721;
   --fg-muted: #4a5b73;
   --fg-faint: #52637c;
   --line: #dbe3ee;
@@ -260,13 +260,14 @@ h2 { font-size: clamp(28px, 3.6vw, 38px); letter-spacing: -.025em; line-height: 
 .problem small { display: block; color: var(--fg-faint); font-family: var(--mono); font-size: 12px; margin-top: 2px; }
 
 /* install */
-.install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .install {
   padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
   display: flex; flex-direction: column; gap: 12px;
 }
 .install h3 { margin: 0; font-size: 17px; }
 .install p { margin: 0; color: var(--fg-muted); font-size: 14.5px; }
+.install p code, .install-note code { overflow-wrap: anywhere; }
 .install .btn { align-self: flex-start; flex: none; margin-top: auto; }
 .install .cmd { margin-top: auto; }
 .install-note { margin: 16px 0 0; color: var(--fg-muted); font-size: 14px; }
@@ -316,6 +317,83 @@ footer .maintenance-note { font-size: 12px; }
 /* confetti */
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
 
+/* Landing-page motion */
+@keyframes rise-in {
+  from { opacity: .35; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* The expression and its rendered value occupy opposite faces of one tile. */
+.render-demo {
+  position: relative; isolation: isolate; overflow: hidden;
+  color: #c4f7e4; background-color: #102c2b;
+  background-image: radial-gradient(#2e504a 1px, transparent 1px);
+  background-size: 13px 13px; padding: 16px 20px 22px;
+}
+.render-demo::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0; pointer-events: none;
+  background: repeating-radial-gradient(circle at 21% 78%, transparent 0 13px, #79e7c477 14px 15px, transparent 16px 24px);
+}
+@keyframes signal-wave {
+  0% { opacity: 0; clip-path: circle(0 at 21% 78%); }
+  24% { opacity: .75; }
+  100% { opacity: 0; clip-path: circle(110% at 21% 78%); }
+}
+.render-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.render-toolbar code { font: 13px var(--mono); color: #c4f7e4; background: #163831; border-color: #446a5b; }
+.render-toolbar button, .fix-toggle {
+  border: 1px solid currentColor; border-radius: 6px; padding: 6px 10px;
+  font: 600 13px var(--sans); color: inherit; background: transparent; cursor: pointer;
+}
+.render-demo .greeting {
+  margin: 20px 0 2px; font: 600 clamp(20px, 3vw, 34px)/1.3 var(--mono);
+  letter-spacing: -.06em; color: #fff; perspective: 600px;
+}
+.flip-word {
+  display: inline-grid; vertical-align: baseline; transform-style: preserve-3d;
+  transform: rotateX(-180deg);
+}
+.flip-word > span {
+  grid-area: 1 / 1; backface-visibility: hidden; text-align: center;
+  padding: 2px 6px; border-radius: 5px; background: #21463f; color: #a7f3d4;
+}
+.flip-word .value { transform: rotateX(180deg); color: #102b25; background: #99e9c8; }
+@keyframes resolve-name {
+  0%, 33% { transform: rotateX(0); }
+  78% { transform: rotateX(-194deg); }
+  100% { transform: rotateX(-180deg); }
+}
+.stack [hidden] { display: none; }
+.fix-toggle { margin: 10px 16px; color: var(--brand); }
+.fix-result { border-radius: 10px; padding: 12px 14px; background: var(--accent-soft); color: var(--accent); }
+.stack.is-fixed .squiggle { text-decoration: none; background: var(--accent-soft); }
+@keyframes clear-error {
+  from { clip-path: circle(0 at 12px 50%); }
+  to { clip-path: circle(150% at 12px 50%); }
+}
+@keyframes draw-icon {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .render-demo.is-running .flip-word { animation: resolve-name 1.75s cubic-bezier(.35,.02,.25,1) both; }
+  .render-demo.is-running::before { animation: signal-wave 1.25s ease-out .75s both; }
+  .stack.is-fixed .fix-result { animation: clear-error .55s ease-out; }
+  .in-view { animation: rise-in .48s ease-out var(--reveal-delay, 0ms) backwards; }
+  .feature:nth-child(2n), .install:nth-child(2) { --reveal-delay: 65ms; }
+  .feature:nth-child(4n + 3), .install:nth-child(3) { --reveal-delay: 100ms; }
+  .feature:nth-child(4n) { --reveal-delay: 140ms; }
+  .feature.in-view .ico path {
+    stroke-dasharray: 40;
+    animation: draw-icon .65s ease-out var(--reveal-delay, 0ms) backwards;
+  }
+  .btn { transition: transform .16s ease, background-color .16s ease, border-color .16s ease; }
+  .btn:focus-visible { transform: translateY(-2px); }
+  @media (hover: hover) {
+    .btn:hover { transform: translateY(-2px); }
+  }
+  .btn:active { transform: translateY(1px); }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .nav { position: static; }
@@ -329,7 +407,7 @@ footer .maintenance-note { font-size: 12px; }
   .hover-card { margin-left: 0; }
 }
 @media (max-width: 780px) {
-  .skill-row { grid-template-columns: 1fr; }
+  .skill-row, .install-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
@@ -337,7 +415,7 @@ footer .maintenance-note { font-size: 12px; }
   .hero { padding: 48px 0 40px; }
   .lede { font-size: 17px; }
   section { padding: 56px 0; }
-  .features, .install-grid, .stable-grid { grid-template-columns: 1fr; }
+  .features, .stable-grid { grid-template-columns: 1fr; }
   .window pre.shiki { font-size: 12.5px; padding: 14px; }
   .btn { flex: 1 1 auto; justify-content: center; }
 }
@@ -345,6 +423,8 @@ footer .maintenance-note { font-size: 12px; }
   h1 .grad { background: none; color: CanvasText; }
   .btn.primary { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
 }
+{{code-inspector.css}}
+{{landing-sections.css}}
 </style>
 </head>
 <body>
@@ -379,19 +459,49 @@ footer .maintenance-note { font-size: 12px; }
         <h1 id="content" tabindex="-1"><span data-ui-lang="en" lang="en">Write and maintain<br><span class="grad">FreeMarker in your editor.</span></span><span data-ui-lang="ko" lang="ko">에디터에서 바로<br><span class="grad">FreeMarker를 개발하세요.</span></span></h1>
         <p class="lede" data-ui-lang="en" lang="en">FreeMarker files can hold application logic as well as page templates. ftl-dev helps you follow that code with go-to-definition, completion, diagnostics and docs for your macros and functions.</p>
         <p class="lede" data-ui-lang="ko" lang="ko">FreeMarker 파일에는 화면 템플릿뿐 아니라 애플리케이션 로직도 들어갑니다. ftl-dev는 정의로 이동하고, 코드를 자동완성하고, 오류를 확인하고, 매크로나 함수의 문서를 살펴보도록 돕습니다.</p>
-        <div class="ctas">
-          <a class="btn primary" href="https://open-vsx.org/extension/nathan-0910/ftl-dev">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a.75.75 0 0 1 .75.75v6.69l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 0 1 1.06-1.06l2.22 2.22V1.75A.75.75 0 0 1 8 1zM2.75 12.5a.75.75 0 0 0 0 1.5h10.5a.75.75 0 0 0 0-1.5H2.75z"/></svg>
-            <span data-ui-lang="en" lang="en">Get it on Open VSX</span><span data-ui-lang="ko" lang="ko">Open VSX에서 설치</span>
-          </a>
-          <a class="btn" href="https://github.com/DevNathan/ftl-dev.vim">Vim / Neovim</a>
-          <a class="btn" href="playground.html"><span data-ui-lang="en" lang="en">Try in browser</span><span data-ui-lang="ko" lang="ko">브라우저에서 체험</span></a>
+        <div class="editor-actions">
+          <a class="editor-link editor-main" href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker"><strong>VS Code</strong><small>Marketplace</small></a>
+          <a class="editor-link" href="https://open-vsx.org/extension/nathan-0910/ftl-dev"><strong>Open VSX</strong><small>CodeOSS</small></a>
+          <a class="editor-link" href="#install-vim"><strong>Vim / Neovim</strong><small>vim-plug</small></a>
         </div>
-        <p class="hero-note"><span data-ui-lang="en" lang="en">Free and open source · Apache-2.0 · Open VSX ID</span><span data-ui-lang="ko" lang="ko">무료 오픈소스 · Apache-2.0 · Open VSX ID</span> <code>nathan-0910.ftl-dev</code></p>
+        <a class="play-link" href="playground.html"><span aria-hidden="true">▷</span><span data-ui-lang="en">Try in browser</span><span data-ui-lang="ko">브라우저에서 체험</span><span aria-hidden="true">→</span></a>
+        <p class="hero-note"><span data-ui-lang="en" lang="en">Free and open source · Apache-2.0</span><span data-ui-lang="ko" lang="ko">무료 오픈소스 · Apache-2.0</span></p>
       </div>
-      <div class="window">
-        <div class="window-bar"><i></i><i></i><i></i><span>greeting.ftl</span></div>
-        {{sample:hero}}
+      <div class="window" id="code-inspector">
+        <div class="render-demo">
+          <div class="render-toolbar">
+            <code>greet("Stranger")</code>
+            <button type="button" class="render-replay" hidden><span data-ui-lang="en" lang="en">↻ Run again</span><span data-ui-lang="ko" lang="ko">↻ 다시 실행</span></button>
+          </div>
+          <div class="greeting" aria-label="Hello, Stranger!" role="img"><span aria-hidden="true">Hello, <span class="flip-word"><span>${name}</span><span class="value">Stranger</span></span>!</span></div>
+        </div>
+        <div class="scene-controls" role="group" aria-label="FTL" hidden>
+          <button type="button" data-scene="definition" aria-pressed="false"><span data-ui-lang="en">Trace definition</span><span data-ui-lang="ko">정의 따라가기</span></button>
+          <button type="button" data-scene="error" aria-pressed="false"><span data-ui-lang="en">Fix an error</span><span data-ui-lang="ko">오류 고치기</span></button>
+          <button type="button" data-scene="docs" aria-pressed="false"><span data-ui-lang="en">Open docs</span><span data-ui-lang="ko">문서 펼치기</span></button>
+        </div>
+        <div class="window-bar"><i></i><i></i><i></i><span class="scene-file" aria-live="polite">greeting.ftl</span></div>
+        <div class="scene-stage">
+          <div class="scene-source">
+            <div class="source-sheet">
+              {{sample:hero}}
+              <svg class="trace-wire" aria-hidden="true"><path pathLength="1"/></svg>
+              <aside class="inline-doc" hidden lang="en">
+                <strong>greet(name, punct="!")</strong>
+                <p>Greets a user by display name.</p>
+                <div><span class="doc-name">name</span> <span class="doc-type">{string}</span> — <span class="doc-text">display name</span></div>
+              </aside>
+            </div>
+          </div>
+          <div class="scene-error" hidden>
+            {{sample:diag}}
+            <div class="scene-message" role="status">
+              <p class="error-reason"><strong>switch.ftl · 4:3</strong><br><span data-ui-lang="en">This switch mixes #on and #case.</span><span data-ui-lang="ko">한 #switch 블록에 #on과 #case가 섞여 있습니다.</span></p>
+              <p class="error-cleared" hidden><span data-ui-lang="en">✓ No problems in switch.ftl</span><span data-ui-lang="ko">✓ switch.ftl에서 발견된 문제 없음</span></p>
+            </div>
+            <button type="button" class="edit-token"><span class="before-edit"><span data-ui-lang="en">Replace #case with #on</span><span data-ui-lang="ko">#case를 #on으로 수정</span></span><span class="after-edit" hidden><span data-ui-lang="en">Undo edit</span><span data-ui-lang="ko">수정 취소</span></span></button>
+          </div>
+        </div>
         <a class="window-footer" href="playground.html?file=hero.ftl"><span data-ui-lang="en" lang="en">Edit this example →</span><span data-ui-lang="ko" lang="ko">이 예제 편집해 보기 →</span></a>
       </div>
     </div>
@@ -399,14 +509,25 @@ footer .maintenance-note { font-size: 12px; }
 
   <section class="alt" id="why">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Why ftl-dev exists</span><span data-ui-lang="ko" lang="ko">ftl-dev를 만든 이유</span></h2>
-      <p class="section-lede" data-ui-lang="en" lang="en">FreeMarker is used for more than rendering HTML. FTL code can include functions, macros, imports and branching logic. ftl-dev understands those parts, so you can jump to a definition, see problems as you type and check a function's docs at the call site.</p>
-      <p class="section-lede" data-ui-lang="ko" lang="ko">FreeMarker는 HTML을 렌더링하는 데만 쓰이지 않습니다. FTL 코드에는 함수, 매크로, import와 분기 로직이 함께 들어갑니다. ftl-dev는 이런 코드를 이해해 정의로 이동하고, 입력 중 문제를 확인하고, 호출한 자리에서 함수 문서를 볼 수 있게 합니다.</p>
-      <div class="stable-grid">
-        <div class="stable-item"><b><span data-ui-lang="en" lang="en">Find declarations</span><span data-ui-lang="ko" lang="ko">선언 위치 찾기</span></b><p data-ui-lang="en" lang="en">Jump to macros, functions, variables and imported files.</p><p data-ui-lang="ko" lang="ko">매크로, 함수, 변수와 import한 파일로 이동합니다.</p></div>
-        <div class="stable-item"><b><span data-ui-lang="en" lang="en">Check your work</span><span data-ui-lang="ko" lang="ko">코드 검사</span></b><p data-ui-lang="en" lang="en">See syntax and block errors while editing.</p><p data-ui-lang="ko" lang="ko">편집 중 문법과 블록 오류를 확인합니다.</p></div>
-        <div class="stable-item"><b><span data-ui-lang="en" lang="en">Get code help</span><span data-ui-lang="ko" lang="ko">코드 작성 도움</span></b><p data-ui-lang="en" lang="en">Use completion, parameter hints and ftldoc.</p><p data-ui-lang="ko" lang="ko">자동완성, 인자 힌트와 ftldoc을 사용할 수 있습니다.</p></div>
-        <div class="stable-item"><b><span data-ui-lang="en" lang="en">Choose your editor</span><span data-ui-lang="ko" lang="ko">에디터 선택</span></b><p data-ui-lang="en" lang="en">Install the CodeOSS extension or the Vim / Neovim plugin.</p><p data-ui-lang="ko" lang="ko">CodeOSS 확장 또는 Vim / Neovim 플러그인을 설치하세요.</p></div>
+      <div class="route-intro">
+        <h2><span data-ui-lang="en">Follow a call<br>across files.</span><span data-ui-lang="ko">파일을 건너<br>정의까지.</span></h2>
+        <p class="section-lede"><span data-ui-lang="en">Where does <code>lib.helper()</code> come from? Follow the import in <code>main.ftl</code> to its function in <code>lib.ftl</code>.</span><span data-ui-lang="ko"><code>lib.helper()</code>는 어디서 왔을까요? <code>main.ftl</code>의 import를 거쳐 <code>lib.ftl</code>에 있는 함수 선언까지 따라가 보세요.</span></p>
+        <a href="playground.html?file=navigation%2Fmain.ftl"><span data-ui-lang="en">Open both files in the playground →</span><span data-ui-lang="ko">플레이그라운드에서 파일 열기 →</span></a>
+      </div>
+      <div class="file-route">
+        <div class="route-file route-caller">
+          <strong>main.ftl</strong>
+          <pre><code>&lt;#import <b>"lib.ftl"</b> as lib&gt;</code></pre>
+          <button type="button" class="trace-import" hidden><code>${lib.helper()}</code><span aria-hidden="true"> ↗</span></button>
+          <noscript><code>${lib.helper()}</code></noscript>
+        </div>
+        <div class="route-bridge" aria-hidden="true"><i></i></div>
+        <div class="route-file route-target">
+          <strong>lib.ftl</strong>
+          <pre><code>&lt;#function <b>helper</b> x=""&gt;
+  &lt;#return "from-lib"&gt;
+&lt;/#function&gt;</code></pre>
+        </div>
       </div>
     </div>
   </section>
@@ -416,6 +537,14 @@ footer .maintenance-note { font-size: 12px; }
       <h2><span data-ui-lang="en" lang="en">Features</span><span data-ui-lang="ko" lang="ko">기능</span></h2>
       <p class="section-lede" data-ui-lang="en" lang="en">The extension covers the parts of FTL you work with every day.</p>
       <p class="section-lede" data-ui-lang="ko" lang="ko">자주 쓰는 FTL 편집 기능을 모았습니다.</p>
+      <div class="syntax-bench">
+        <div class="syntax-heading">
+          <h3><span data-ui-lang="en">Compare syntax highlighting</span><span data-ui-lang="ko">구문 강조 비교</span></h3>
+          <label for="syntax-reveal" hidden><span data-ui-lang="en">Drag to reveal syntax colors</span><span data-ui-lang="ko">경계선을 움직여 색상 비교</span></label>
+        </div>
+        <div class="syntax-display">{{sample:banner}}</div>
+        <input type="range" id="syntax-reveal" min="0" max="100" value="62" hidden>
+      </div>
       <div class="features">
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3 5h9M3 10h14M3 15h7"/></svg></div>
@@ -486,12 +615,14 @@ footer .maintenance-note { font-size: 12px; }
         <div class="window">
           <div class="window-bar"><i></i><i></i><i></i><span>switch.ftl</span></div>
           {{sample:diag}}
+          <button type="button" class="fix-toggle" hidden><span class="fix-label"><span data-ui-lang="en" lang="en">Replace #case with #on</span><span data-ui-lang="ko" lang="ko">#case를 #on으로 수정</span></span><span class="undo-label" hidden><span data-ui-lang="en" lang="en">Undo edit</span><span data-ui-lang="ko" lang="ko">수정 취소</span></span></button>
           <a class="window-footer" href="playground.html?file=switch.ftl"><span data-ui-lang="en" lang="en">Fix this example in the playground →</span><span data-ui-lang="ko" lang="ko">플레이그라운드에서 이 예제 고쳐 보기 →</span></a>
         </div>
-        <div class="problem" role="note">
+        <div role="status"><div class="problem" role="note">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
           <div>Don't mix '#on' and '#case' in the same '#switch'; use only one form ('#on' needs no '#break').<small>switch.ftl · Ln 4, Col 3 · ftl-dev</small></div>
         </div>
+        <div class="fix-result" hidden><span data-ui-lang="en" lang="en">✓ No problems in switch.ftl</span><span data-ui-lang="ko" lang="ko">✓ switch.ftl에서 발견된 문제 없음</span></div></div>
         <div class="hover-card" role="note" aria-label="Hover example" lang="en">
           <div class="sig"><b>greet</b> — function</div>
           <p>Greets a user by display name.</p>
@@ -513,36 +644,40 @@ footer .maintenance-note { font-size: 12px; }
       <p class="section-lede" data-ui-lang="ko" lang="ko">VS Code, CodeOSS, Vim, Neovim에서 FreeMarker 파일을 편집할 수 있습니다.</p>
       <div class="install-grid">
         <div class="install">
+          <h3>Visual Studio Code</h3>
+          <p data-ui-lang="en" lang="en">Search Extensions for <code>nathan-0910.ftl-dev-freemarker</code>.</p>
+          <p data-ui-lang="ko" lang="ko">확장 탭에서 <code>nathan-0910.ftl-dev-freemarker</code>를 검색하세요.</p>
+          <a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker">VS Code Marketplace</a>
+        </div>
+        <div class="install">
           <h3>CodeOSS · Open VSX</h3>
           <p data-ui-lang="en" lang="en">If your editor uses Open VSX, search for <code>nathan-0910.ftl-dev</code> in Extensions.</p>
           <p data-ui-lang="ko" lang="ko">Open VSX를 쓰는 에디터에서는 확장 탭에서 <code>nathan-0910.ftl-dev</code>를 검색하세요.</p>
-          <p data-ui-lang="en" lang="en">For manual installation, get the VSIX from <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a> and choose <b>Install from VSIX…</b>.</p>
-          <p data-ui-lang="ko" lang="ko">직접 설치하려면 <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a>에서 VSIX를 내려받아 <b>Install from VSIX…</b>를 선택하세요.</p>
           <a class="btn" href="https://open-vsx.org/extension/nathan-0910/ftl-dev">Open VSX</a>
         </div>
-        <div class="install">
+        <div class="install" id="install-vim" tabindex="-1">
           <h3>Vim / Neovim</h3>
           <p data-ui-lang="en" lang="en">Use your plugin manager. With vim-plug:</p>
           <p data-ui-lang="ko" lang="ko">플러그인 매니저로 설치하세요. vim-plug라면:</p>
           <div class="cmd"><code>Plug 'DevNathan/ftl-dev.vim'</code><button class="copy" type="button" data-copy-name="Vim / Neovim">Copy</button><span class="copy-feedback" role="status"></span></div>
         </div>
       </div>
-      <p class="install-note" data-ui-lang="en" lang="en">In VS Code, search Extensions for <a href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker">ftl-dev (freemarker)</a>.</p>
-      <p class="install-note" data-ui-lang="ko" lang="ko">VS Code에서는 확장 탭에서 <a href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker">ftl-dev (freemarker)</a>를 검색하세요.</p>
+      <p class="install-note" data-ui-lang="en" lang="en">For a manual install, get <code>ftl-dev-freemarker-{{version}}.vsix</code> for VS Code or <code>ftl-dev-{{version}}.vsix</code> for Open VSX editors from <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a>. In your editor, choose <b>Install from VSIX…</b>.</p>
+      <p class="install-note" data-ui-lang="ko" lang="ko">직접 설치하려면 <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a>에서 VS Code용 <code>ftl-dev-freemarker-{{version}}.vsix</code> 또는 Open VSX 편집기용 <code>ftl-dev-{{version}}.vsix</code>를 내려받으세요. 편집기에서 <b>Install from VSIX…</b>를 선택해 설치할 수 있습니다.</p>
     </div>
   </section>
 
   <section class="skills-section" id="skills">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Skills for coding agents</span><span data-ui-lang="ko" lang="ko">코딩 에이전트용 스킬</span></h2>
-      <p class="section-lede" data-ui-lang="en" lang="en">Optional instructions for your coding agent. Run the command for the skill you want in your project folder.</p>
-      <p class="section-lede" data-ui-lang="ko" lang="ko">코딩 에이전트에 추가하는 선택 항목입니다. 원하는 스킬의 명령을 프로젝트 폴더에서 실행하세요.</p>
+      <h2><span data-ui-lang="en" lang="en">Want an FTL expert in your editor?</span><span data-ui-lang="ko" lang="ko">내 AI를 FTL 전문가로 키우고 싶으신가요?</span></h2>
+      <p class="section-lede" data-ui-lang="en" lang="en">Teach your coding agent to write idiomatic FreeMarker and document functions with ftldoc. Install the skills you want from your project folder.</p>
+      <p class="section-lede" data-ui-lang="ko" lang="ko">AI에게 FreeMarker답게 코드를 쓰고 ftldoc으로 함수를 문서화하는 법을 알려 주세요. 프로젝트 폴더에서 원하는 스킬을 설치해 보세요.</p>
       <div class="skill-list">
         <article class="skill-row" id="ftl-writing">
           <div>
             <h3><span data-ui-lang="en" lang="en">FTL writing</span><span data-ui-lang="ko" lang="ko">FTL 작성</span></h3>
-            <p data-ui-lang="en" lang="en">Use FTL slices and hash lookups, and split templates into readable files.</p>
-            <p data-ui-lang="ko" lang="ko">슬라이스와 해시 조회를 쓰는 법, 템플릿을 파일로 나누는 기준을 안내합니다.</p>
+            <p data-ui-lang="en" lang="en">AI coding agents can miss FreeMarker syntax and conventions. Install this skill to guide your agent in writing FTL with standard syntax and recommended practices.</p>
+            <p data-ui-lang="ko" lang="ko">AI 에이전트는 FreeMarker 문법과 관례를 놓치기 쉽습니다. 표준 FTL 문법과 권장 사용법에 따라 코드를 작성하도록 이 스킬을 설치하세요.</p>
             <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftl-writing/SKILL.md"><span data-ui-lang="en" lang="en">Read the FTL writing skill</span><span data-ui-lang="ko" lang="ko">FTL 작성 스킬 보기</span></a>
           </div>
           <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftl-writing</code><button class="copy" type="button" data-copy-name="FTL writing">Copy</button><span class="copy-feedback" role="status"></span></div>
@@ -550,8 +685,8 @@ footer .maintenance-note { font-size: 12px; }
         <article class="skill-row" id="ftldoc">
           <div>
             <h3>ftldoc</h3>
-            <p data-ui-lang="en" lang="en">Document templates, macros, and functions so their descriptions appear on hover.</p>
-            <p data-ui-lang="ko" lang="ko">파일 경로와 매크로·함수에 마우스를 올렸을 때 보이는 설명을 작성합니다.</p>
+            <p data-ui-lang="en" lang="en">Use Javadoc-style FTL comments to document what templates, functions, and macros do and what inputs they need. ftl-dev shows those docs when you hover over an import path or a call. Install this skill so your AI agent can read and write ftldoc using the same conventions.</p>
+            <p data-ui-lang="ko" lang="ko">Javadoc처럼 정해진 형식으로 FTL 파일·함수·매크로의 용도와 필요한 입력을 주석에 기록할 수 있습니다. ftl-dev에서 불러오는 경로나 호출 코드에 마우스를 올리면 설명이 표시됩니다. AI 에이전트도 같은 형식의 문서를 읽고 작성하게 하려면 이 스킬을 설치하세요.</p>
             <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftldoc/SKILL.md"><span data-ui-lang="en" lang="en">Read the ftldoc skill</span><span data-ui-lang="ko" lang="ko">ftldoc 스킬 보기</span></a>
           </div>
           <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftldoc</code><button class="copy" type="button" data-copy-name="ftldoc">Copy</button><span class="copy-feedback" role="status"></span></div>
@@ -598,12 +733,46 @@ footer .maintenance-note { font-size: 12px; }
   function setLang(l) {
     root.setAttribute("data-lang", l); root.setAttribute("lang", l);
     document.querySelectorAll(".copy").forEach(function (b) {
+      b.classList.remove("copied");
       b.textContent = l === "ko" ? "복사" : "Copy";
       b.setAttribute("aria-label", l === "ko" ? b.dataset.copyName + " 명령 복사" : "Copy " + b.dataset.copyName + " command");
       b.nextElementSibling.textContent = "";
     });
   }
+  const demo = document.querySelector(".render-demo");
+  const replay = demo.querySelector(".render-replay");
+  function renderGreeting() {
+    demo.classList.remove("is-running");
+    void demo.offsetWidth; // Restart even when the previous flip is still in progress.
+    demo.classList.add("is-running");
+  }
+  replay.hidden = false;
+  replay.addEventListener("click", renderGreeting);
+  const stack = document.querySelector("#diagnostics .stack");
+  const fix = stack.querySelector(".fix-toggle");
+  const keyword = Array.from(stack.querySelectorAll(".squiggle span")).find(token => token.textContent === "case");
+  if (keyword) {
+    fix.hidden = false;
+    fix.addEventListener("click", () => {
+      const fixed = stack.classList.toggle("is-fixed");
+      keyword.textContent = fixed ? "on" : "case";
+      stack.querySelector(".problem").hidden = fixed;
+      stack.querySelector(".fix-result").hidden = !fixed;
+      fix.querySelector(".fix-label").hidden = fixed;
+      fix.querySelector(".undo-label").hidden = !fixed;
+    });
+  }
   setLang(lang);
+  if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in-view");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".feature, .problem, .hover-card, .install").forEach(card => observer.observe(card));
+  }
   document.getElementById("lang-toggle").addEventListener("click", function () {
     lang = lang === "en" ? "ko" : "en"; setLang(lang); store("ftl-dev-lang", lang);
   });
@@ -618,11 +787,13 @@ footer .maintenance-note { font-size: 12px; }
   // copy buttons
   document.querySelectorAll(".copy").forEach(function (b) {
     b.addEventListener("click", async function () {
+      b.classList.remove("copied");
       var code = b.previousElementSibling;
       var feedback = b.nextElementSibling;
       try {
         if (!navigator.clipboard || !isSecureContext) throw new Error("Clipboard unavailable");
         await navigator.clipboard.writeText(code.textContent);
+        b.classList.add("copied");
         feedback.textContent = lang === "ko" ? "명령을 복사했습니다." : "Command copied.";
       } catch (e) {
         var range = document.createRange();
@@ -672,5 +843,7 @@ footer .maintenance-note { font-size: 12px; }
   document.getElementById("celebrate").addEventListener("click", burst);
 })();
 </script>
+<script>{{code-inspector.js}}</script>
+<script>{{landing-sections.js}}</script>
 </body>
 </html>

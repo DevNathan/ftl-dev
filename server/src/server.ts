@@ -59,6 +59,8 @@ import { linkedTagNameRanges } from "../../extension/src/linkedEditing";
 import { FTL_SEMANTIC_TOKEN_TYPES, semanticTokensForDocument } from "../../extension/src/semanticTokens";
 import { searchWorkspaceSymbols } from "../../extension/src/workspaceSymbols";
 import { completionDocumentation } from "./completionDocumentation";
+import { IncludeWorkspaces } from "../../extension/src/includeWorkspace";
+import { includeHover } from "../../extension/src/includeNavigation";
 import { workspaceTemplates } from "./workspaceTemplates";
 import { signatureHelpAt } from "../../extension/src/signatureHelp";
 import {
@@ -123,6 +125,14 @@ export function startFtlLanguageServer(connection: Connection): void {
   let completionFormat: MarkupKind | undefined;
   let roots: string[] = [];
   let validation: ValidateFtlOptions = {};
+  const includes = new IncludeWorkspaces();
+  function includedCalls(doc: TextDocument, offset: number) {
+    if (!doc.uri.startsWith("file:")) return [];
+    const file = fileURLToPath(doc.uri);
+    return includes.lookup(workspaceRoot(doc) ?? path.dirname(file), file, doc.getText(), offset, () =>
+      documents.all().filter(d => d.uri.startsWith("file:")).map(d => [fileURLToPath(d.uri), d.getText()]));
+  }
+
   const models = new DataModelRootsCache();
   const watchers: fs.FSWatcher[] = [];
 
@@ -216,6 +226,7 @@ export function startFtlLanguageServer(connection: Connection): void {
     }
   });
   connection.onShutdown(() => {
+    includes.dispose();
     for (const watcher of watchers) watcher.close();
   });
 
@@ -349,6 +360,8 @@ export function startFtlLanguageServer(connection: Connection): void {
     if (!identifierAt(text, offset)) {
       return undefined;
     }
+    const included = includeHover(await includedCalls(doc, offset), fileUrlToPath(doc.uri));
+    if (included) return { contents: { kind: MarkupKind.Markdown, value: included } };
     // Same Markdown as VS Code (ftldoc, #local scope, #import ns) — plan 0038 AC11.
     const { byNs } = await collectImportSymbols(
       fileUrlToPath(doc.uri),
@@ -373,6 +386,9 @@ export function startFtlLanguageServer(connection: Connection): void {
     if (!id) {
       return undefined;
     }
+    const included = await includedCalls(doc, offset);
+    if (included.length) return included.map(({file, text: target, symbol}) =>
+      Location.create(pathToFileURL(file).href, rangeFromOffset(target, symbol.nameOffset, symbol.nameLength)));
     const index = indexFtl(text);
     const parts = id.text.split(".");
     if (parts.length === 2) {

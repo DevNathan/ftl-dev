@@ -7,6 +7,7 @@ import {
   builtinHover, directiveHover, isLiteralTemplatePath, symbolHoverAt,
   templatePathAt, templatePathHover,
 } from "../../extension/src/docs";
+import { callAt, IncludeGraph, includeHover } from "../../extension/src/includeNavigation";
 import { ftldocTagHoverAt } from "../../extension/src/ftldocHover";
 import { builtinAt, clauseKeywordAt, directiveAt, namedParamAt } from "../../extension/src/hoverTokens";
 import { findDefinitions, identifierAt, indexFtl, type FtlSymbol } from "../../extension/src/symbols";
@@ -20,6 +21,23 @@ export function resolveFile(from: string, target: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+// The virtual filesystem is small; reuse its parsed templates across editor requests.
+const graphs = new WeakMap<Map<string, string>, { graph: IncludeGraph; paths: Set<string> }>();
+
+function includedCalls(filename: string, files: Map<string, string>, text: string, offset: number) {
+  const id = callAt(text, offset);
+  if (!id) return [];
+  let project = graphs.get(files);
+  if (!project) {
+    project = { graph: new IncludeGraph(resolveFile), paths: new Set() };
+    graphs.set(files, project);
+  }
+  for (const path of project.paths) if (!files.has(path)) project.graph.update(path);
+  for (const [path, contents] of files) project.graph.update(path, contents);
+  project.paths = new Set(files.keys());
+  return project.graph.lookup(filename, id.start);
 }
 
 export function analyze(filename: string, files: Map<string, string>, strict: boolean) {
@@ -57,6 +75,7 @@ export function hoverAt(
   const markdown = (builtin && builtinHover(builtin))
     || (directive && directiveHover(directive))
     || (param && paramDocumentation(param.name))
+    || includeHover(includedCalls(filename, files, text, offset), filename)
     || symbolHoverAt(text, offset, index, byNs);
   if (!markdown) return undefined;
   const word = identifierAt(text, offset);
@@ -73,7 +92,7 @@ export function completionsAt(data: ReturnType<typeof analyze>, offset: number, 
   };
 }
 
-export function definitionAt(
+function singleDefinitionAt(
   data: ReturnType<typeof analyze>, filename: string, files: Map<string, string>, offset: number
 ) {
   if (offsetInFtlComment(offset, data.comments)) return undefined;
@@ -91,4 +110,14 @@ export function definitionAt(
   if (imported && file) return { file, offset: imported.nameOffset };
   const local = findDefinitions(data.index, id.text, offset)[0];
   return local ? { file: filename, offset: local.nameOffset } : undefined;
+}
+
+
+export function definitionsAt(
+  data: ReturnType<typeof analyze>, filename: string, files: Map<string, string>, offset: number
+) {
+  const hits = includedCalls(filename, files, data.text, offset);
+  if (hits.length) return hits.map(hit => ({ file: hit.file, offset: hit.symbol.nameOffset }));
+  const single = singleDefinitionAt(data, filename, files, offset);
+  return single ? [single] : [];
 }

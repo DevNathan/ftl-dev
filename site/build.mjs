@@ -23,6 +23,14 @@ const highlighter = await createHighlighter({
 
 // Squiggles drawn on samples (0-based line / character), like the editor shows them.
 const decorations = {
+  // Follow the first call to greet back to its declaration in the landing-page demo.
+  hero: [
+    { start: { line: 3, character: 9 }, end: { line: 3, character: 17 }, properties: { class: "doc-type" } },
+    { start: { line: 3, character: 18 }, end: { line: 3, character: 22 }, properties: { class: "doc-name" } },
+    { start: { line: 3, character: 23 }, end: { line: 3, character: 35 }, properties: { class: "doc-text" } },
+    { start: { line: 13, character: 19 }, end: { line: 13, character: 24 }, properties: { class: "demo-call" } },
+    { start: { line: 7, character: 11 }, end: { line: 7, character: 16 }, properties: { class: "demo-definition" } },
+  ],
   diag: [{ start: { line: 3, character: 2 }, end: { line: 3, character: 11 }, properties: { class: "squiggle" } }],
 };
 
@@ -36,7 +44,7 @@ for (const file of readdirSync(join(here, "src/samples"))) {
     defaultColor: false,
     decorations: decorations[file.replace(/\.ftl$/, "")] ?? [],
   });
-  const title = file === "hero.ftl" ? "greeting.ftl" : "switch.ftl";
+  const title = ({ "hero.ftl": "greeting.ftl", "diag.ftl": "switch.ftl" })[file] ?? file;
   samples[file.replace(/\.ftl$/, "")] = samples[file.replace(/\.ftl$/, "")]
     .replace("<pre ", `<pre tabindex="0" role="region" aria-label="${title}" `);
 }
@@ -46,6 +54,9 @@ html = html.replace(/\{\{sample:([\w-]+)\}\}/g, (_, name) => {
   if (!(name in samples)) throw new Error(`missing sample: ${name}`);
   return samples[name];
 });
+for (const file of ["code-inspector.css", "code-inspector.js", "landing-sections.css", "landing-sections.js"]) {
+  html = html.replace(`{{${file}}}`, () => readFileSync(join(here, "src", file), "utf8"));
+}
 html = html.replaceAll("{{version}}", version);
 html = html.replaceAll("{{preferences}}", preferences);
 if (/\{\{[^}]*\}\}/.test(html)) throw new Error("unresolved placeholder in src/index.html");

@@ -1,3 +1,4 @@
+import { includedCalls } from "./vscodeIncludes";
 import * as vscode from "vscode";
 import { sharedDocCache } from "./docCache";
 import {
@@ -31,6 +32,11 @@ export class FtlDefinitionProvider implements vscode.DefinitionProvider {
     );
     const index = cached.index;
     const map = lineMapFor(text);
+    const included = await includedCalls(document, offset);
+    if (included.length) {
+      return included.map(({ file, text: target, symbol }) =>
+        locationFromOffsets(vscode.Uri.file(file), target, symbol.nameOffset, symbol.nameLength));
+    }
     const local = findDefinitions(index, id.text, offset);
     if (local.length > 0) {
       return local.map((s) =>

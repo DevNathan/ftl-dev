@@ -1,3 +1,4 @@
+import { includeWorkspaces } from "./vscodeIncludes";
 import * as vscode from "vscode";
 import { registerAutoClose } from "./autoClose";
 import { FtlCompletionProvider } from "./completionProvider";
@@ -32,7 +33,11 @@ export function activate(context: vscode.ExtensionContext): void {
   const legend = new vscode.SemanticTokensLegend([...FTL_SEMANTIC_TOKEN_TYPES]);
 
   context.subscriptions.push(
-    vscode.workspace.onDidChangeWorkspaceFolders(() => sharedDocCache.clear()),
+    includeWorkspaces,
+    vscode.workspace.onDidChangeWorkspaceFolders(() => {
+      sharedDocCache.clear();
+      includeWorkspaces.dispose();
+    }),
     vscode.languages.registerDefinitionProvider(
       FTL_SELECTOR,
       new FtlDefinitionProvider()

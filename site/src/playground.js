@@ -5,7 +5,7 @@ import { indentWithTab } from "@codemirror/commands";
 import { autocompletion, snippetCompletion } from "@codemirror/autocomplete";
 import { linter } from "@codemirror/lint";
 import MarkdownIt from "markdown-it";
-import { analyze, completionsAt, definitionAt, hoverAt } from "./playground-language";
+import { analyze, completionsAt, definitionsAt, hoverAt } from "./playground-language";
 
 const root = document.documentElement;
 const $ = (id) => document.getElementById(id);
@@ -118,11 +118,28 @@ function diagnostics() { return linter(updateProblems, { delay: 200 }); }
 
 function goToDefinition(editor, offset = editor.state.selection.main.head) {
   if (editor.state.doc.length > 30000) return false;
-  const target = definitionAt(currentData(editor), active, files, offset);
-  if (!target) return false;
-  openFile(target.file);
-  view.dispatch({ selection: { anchor: target.offset }, scrollIntoView: true });
-  view.focus();
+  const targets = definitionsAt(currentData(editor), active, files, offset);
+  if (!targets.length) return false;
+  function jump(target) {
+    openFile(target.file);
+    view.dispatch({ selection: { anchor: target.offset }, scrollIntoView: true });
+    view.focus();
+  }
+  if (targets.length === 1) {
+    jump(targets[0]);
+  } else {
+    const dialog = $("definition-targets");
+    const list = dialog.querySelector("ul");
+    list.replaceChildren();
+    for (const target of targets) {
+      const button = document.createElement("button");
+      const line = files.get(target.file).slice(0, target.offset).split("\n").length;
+      button.textContent = target.file + ":" + line;
+      button.onclick = () => { dialog.close(); jump(target); };
+      list.appendChild(document.createElement("li")).append(button);
+    }
+    dialog.showModal();
+  }
   return true;
 }
 
