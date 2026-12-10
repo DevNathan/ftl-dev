@@ -14,7 +14,6 @@
   "trace": "정의 따라가기",
   "fix": "오류 고치기",
   "openDocs": "문서 펼치기",
-  "mixed": "한 #switch 블록에 #on과 #case가 섞여 있습니다.",
   "clear": "✓ switch.ftl에서 발견된 문제 없음",
   "replace": "#case를 #on으로 수정",
   "undo": "수정 취소",

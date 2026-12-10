@@ -14,7 +14,6 @@
   "trace": "定義をたどる",
   "fix": "エラーを直す",
   "openDocs": "ドキュメントを開く",
-  "mixed": "同じ #switch の中に #on と #case が混在しています。",
   "clear": "✓ switch.ftl に問題はありません",
   "replace": "#case を #on に置換",
   "undo": "変更を元に戻す",

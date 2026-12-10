@@ -14,7 +14,6 @@
   "trace": "Trace definition",
   "fix": "Fix an error",
   "openDocs": "Open docs",
-  "mixed": "This switch mixes #on and #case.",
   "clear": "✓ No problems in switch.ftl",
   "replace": "Replace #case with #on",
   "undo": "Undo edit",

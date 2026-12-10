@@ -50,7 +50,20 @@ for (const file of readdirSync(join(here, "src/samples"))) {
     .replace("<pre ", `<pre tabindex="0" role="region" aria-label="${title}" `);
 }
 
-let html = readFileSync(join(here, "src/index.html"), "utf8");
+// Show the same diagnostic as the extension, including on translated pages.
+const diagnosticsBundle = await build({
+  entryPoints: [join(here, "../extension/src/diagnostics.ts")],
+  bundle: true, write: false, platform: "node", format: "esm",
+});
+const { validateFtl } = await import("data:text/javascript;base64," +
+  Buffer.from(diagnosticsBundle.outputFiles[0].contents).toString("base64"));
+const switchSource = readFileSync(join(here, "src/samples/diag.ftl"), "utf8");
+const switchDiagnostic = validateFtl(switchSource).find(issue => issue.offset === switchSource.indexOf("<#case"));
+if (!switchDiagnostic) throw new Error("Missing diagnostic for the switch.ftl demo");
+const message = switchDiagnostic.message.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+let html = readFileSync(join(here, "src/index.html"), "utf8")
+  .replaceAll("{{switchDiagnostic}}", () => message);
 html = html.replace(/\{\{sample:([\w-]+)\}\}/g, (_, name) => {
   if (!(name in samples)) throw new Error(`missing sample: ${name}`);
   return samples[name];
@@ -79,7 +92,7 @@ cpSync(join(here, "src/playground.css"), join(out, "assets/playground.css"));
 
 const playgroundSamples = {
   "hero.ftl": readFileSync(join(here, "src/samples/hero.ftl"), "utf8"),
-  "switch.ftl": readFileSync(join(here, "src/samples/diag.ftl"), "utf8"),
+  "switch.ftl": switchSource,
 };
 for (const group of ["playground", "navigation", "ftldoc"]) {
   const directory = join(here, "../tests/fixtures", group);

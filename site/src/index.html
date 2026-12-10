@@ -489,7 +489,7 @@ footer .maintenance-note { font-size: 12px; }
           <div class="scene-error" hidden>
             {{sample:diag}}
             <div class="scene-message" role="status">
-              <p class="error-reason"><strong>switch.ftl · 4:3</strong><br><span>{{ui:mixed}}</span></p>
+              <p class="error-reason"><strong>switch.ftl · 4:3</strong><br><span lang="en">{{switchDiagnostic}}</span></p>
               <p class="error-cleared" hidden><span>{{ui:clear}}</span></p>
             </div>
             <button type="button" class="edit-token"><span class="before-edit"><span>{{ui:replace}}</span></span><span class="after-edit" hidden><span>{{ui:undo}}</span></span></button>
@@ -601,7 +601,7 @@ footer .maintenance-note { font-size: 12px; }
         </div>
         <div role="status"><div class="problem" role="note">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <div>Don't mix '#on' and '#case' in the same '#switch'; use only one form ('#on' needs no '#break').<small>switch.ftl · Ln 4, Col 3 · ftl-dev</small></div>
+          <div lang="en">{{switchDiagnostic}}<small>switch.ftl · Ln 4, Col 3 · ftl-dev</small></div>
         </div>
         <div class="fix-result" hidden><span>{{ui:clear}}</span></div></div>
         <div class="hover-card" role="note" aria-label="{{ui:hoverExample}}" lang="en">

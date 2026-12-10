@@ -14,7 +14,6 @@
   "trace": "跳转到定义",
   "fix": "修复错误",
   "openDocs": "查看文档",
-  "mixed": "同一个 #switch 中混用了 #on 和 #case。",
   "clear": "✓ switch.ftl 中未发现问题",
   "replace": "将 #case 替换为 #on",
   "undo": "撤销修改",
