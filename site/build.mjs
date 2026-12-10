@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeLocalizedPages } from "./localized-pages.mjs";
 import { codeThemes } from "./src/code-themes.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -57,20 +58,23 @@ html = html.replace(/\{\{sample:([\w-]+)\}\}/g, (_, name) => {
 for (const file of ["code-inspector.css", "code-inspector.js", "landing-sections.css", "landing-sections.js"]) {
   html = html.replace(`{{${file}}}`, () => readFileSync(join(here, "src", file), "utf8"));
 }
-html = html.replaceAll("{{version}}", version);
-html = html.replaceAll("{{preferences}}", preferences);
-if (/\{\{[^}]*\}\}/.test(html)) throw new Error("unresolved placeholder in src/index.html");
-
 const out = join(here, "dist");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(here, "public"), out, { recursive: true });
-writeFileSync(join(out, "index.html"), html);
+
 cpSync(join(here, "assets"), join(out, "assets"), { recursive: true });
 cpSync(join(here, "../extension/icons/ftl-dev.png"), join(out, "assets/ftl-dev.png"));
-writeFileSync(join(out, "playground.html"),
-  readFileSync(join(here, "src/playground.html"), "utf8")
-    .replaceAll("{{version}}", version).replaceAll("{{preferences}}", preferences));
+const shared = {
+  preferences,
+  languageMenuStyles: readFileSync(join(here, "src/language-menu.css"), "utf8"),
+  languageMenuScript: readFileSync(join(here, "src/language-menu.js"), "utf8"),
+};
+const templates = { "index.html": html, "playground.html": readFileSync(join(here, "src/playground.html"), "utf8") };
+for (const file of Object.keys(templates)) {
+  templates[file] = templates[file].replace(/\{\{(preferences|languageMenuStyles|languageMenuScript)\}\}/g, (_, key) => shared[key]);
+}
+writeLocalizedPages(out, templates, version);
 cpSync(join(here, "src/playground.css"), join(out, "assets/playground.css"));
 
 const playgroundSamples = {

@@ -1,0 +1,20 @@
+.language-picker { position: relative; flex: none; z-index: 15; color: var(--fg); }
+.language-picker summary {
+  display: flex; align-items: center; justify-content: center; gap: .5em; min-height: 32px;
+  padding: 4px 10px; box-sizing: border-box; font: 600 14px/1.4 system-ui, sans-serif;
+  border: 1px solid var(--control-border, var(--line)); border-radius: 8px; cursor: pointer;
+}
+.language-picker summary::-webkit-details-marker { display: none; }
+.language-picker summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.language-picker[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.language-picker ul {
+  position: absolute; top: 100%; right: 0; margin: 6px 0 0; padding: 4px; list-style: none;
+  min-width: 170px; max-height: 65vh; overflow: auto; border: 1px solid var(--line);
+  background: var(--bg-elev, var(--panel)); border-radius: 10px; box-shadow: 0 8px 24px #0003;
+}
+.language-picker a { display: grid; gap: 2px; padding: 7px 12px; color: var(--fg); border-radius: 6px; text-decoration: none; }
+.language-picker a:hover, .language-picker a:focus-visible, .language-picker a[aria-current] { background: var(--bg-soft, var(--soft)); text-decoration: none; }
+.language-picker strong { font: 600 16px/1.3 system-ui, sans-serif; }
+.language-picker small { color: var(--fg-muted, var(--muted)); font: 400 12px/1.3 system-ui, sans-serif; }
+.language-picker :focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (pointer: coarse) { .language-picker summary { min-height: 44px; } }

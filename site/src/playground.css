@@ -83,7 +83,6 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; font-
 .ftl-doc code { font-family: ui-monospace, Consolas, monospace; }
 .ftl-doc ul { padding-left: 20px; }
 .ftl-doc:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
-[data-lang="en"] [data-ui-lang="ko"], [data-lang="ko"] [data-ui-lang="en"] { display: none !important; }
 [data-lang="ko"] body { word-break: keep-all; }
 @media (max-width: 850px) {
   .editor-grid { grid-template-columns: minmax(0, 1fr); }
@@ -93,7 +92,7 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; font-
 @media (max-width: 540px) {
   header { padding: 12px; gap: 8px; flex-wrap: wrap; }
   .back { display: none; }
-  #lang-toggle { margin-left: auto; }
+  .language-picker { margin-left: auto; }
   header button { font-size: 12px; padding: 6px 8px; }
   main { padding: 12px; }
   .toolbar { flex-wrap: wrap; padding: 10px; }

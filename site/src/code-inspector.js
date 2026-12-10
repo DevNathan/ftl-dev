@@ -107,14 +107,9 @@
     controls.find(button => button.dataset.scene === editor.dataset.scene).focus();
     setScene("");
   });
-  function labelTokens() {
-    const ko = document.documentElement.lang === "ko";
-    trace.setAttribute("aria-label", ko ? "greet 함수 정의 따라가기" : "Trace the definition of greet");
-    docs.setAttribute("aria-label", ko ? "name 매개변수 문서 펼치기" : "Open documentation for name");
-    explain.setAttribute("aria-label", ko ? "분기 오류의 원인 보기" : "Show the conflicting branches");
-  }
-  labelTokens();
-  new MutationObserver(labelTokens).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  trace.setAttribute("aria-label", editor.dataset.traceLabel);
+  docs.setAttribute("aria-label", editor.dataset.docLabel);
+  explain.setAttribute("aria-label", editor.dataset.conflictLabel);
   if ("ResizeObserver" in window) new ResizeObserver(() => placeOverlay()).observe(source);
   source.addEventListener("scroll", () => placeOverlay(), { passive: true });
   editor.querySelector(".scene-controls").hidden = false;

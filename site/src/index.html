@@ -1,18 +1,13 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="{{locale}}" data-lang="{{locale}}"{{entry}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+
+{{seo}}
 <script>{{preferences}}</script>
-<title>ftl-dev · Editor tools for Apache FreeMarker</title>
-<meta name="description" content="Tools for editing Apache FreeMarker templates in VS Code, CodeOSS, Vim and Neovim, with navigation, completion, diagnostics and documentation.">
-<meta property="og:title" content="ftl-dev {{version}} · Editor tools for Apache FreeMarker">
-<meta property="og:description" content="Write and maintain FTL code with navigation, completion, diagnostics and documentation in your editor.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="assets/ftl-dev-banner.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/ftl-dev.png" type="image/png">
+<link rel="icon" href="{{assetRoot}}assets/ftl-dev.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -113,9 +108,6 @@ img { max-width: 100%; }
 /* Korean: break between words, not inside them */
 [data-lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 [data-lang="ko"] h1 { font-size: clamp(38px, 5vw, 54px); line-height: 1.12; }
-
-/* language switch: show only the active language */
-[data-lang="en"] [data-ui-lang="ko"], [data-lang="ko"] [data-ui-lang="en"] { display: none !important; }
 
 /* ---------- nav ---------- */
 .nav {
@@ -426,26 +418,27 @@ footer .maintenance-note { font-size: 12px; }
 }
 {{code-inspector.css}}
 {{landing-sections.css}}
+{{languageMenuStyles}}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#content"><span data-ui-lang="en" lang="en">Skip to content</span><span data-ui-lang="ko" lang="ko">본문으로 이동</span></a>
+<a class="skip-link" href="#content"><span>{{ui:skip}}</span></a>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img class="logo" src="assets/ftl-dev.png" alt="" width="28" height="28">ftl-dev <span class="ver">v{{version}}</span></a>
-    <nav class="nav-links" aria-label="Sections">
-      <a href="#why"><span data-ui-lang="en" lang="en">Why ftl-dev</span><span data-ui-lang="ko" lang="ko">만드는 이유</span></a>
-      <a href="#features"><span data-ui-lang="en" lang="en">Features</span><span data-ui-lang="ko" lang="ko">기능</span></a>
-      <a href="playground.html"><span data-ui-lang="en" lang="en">Playground</span><span data-ui-lang="ko" lang="ko">플레이그라운드</span></a>
-      <a href="#install"><span data-ui-lang="en" lang="en">Install</span><span data-ui-lang="ko" lang="ko">설치</span></a>
+    <a class="brand" href="#top"><img class="logo" src="{{assetRoot}}assets/ftl-dev.png" alt="" width="28" height="28">ftl-dev <span class="ver">v{{version}}</span></a>
+    <nav class="nav-links" aria-label="{{ui:sections}}">
+      <a href="#why"><span>{{ui:why}}</span></a>
+      <a href="#features"><span>{{ui:features}}</span></a>
+      <a href="playground.html"><span>{{ui:playground}}</span></a>
+      <a href="#install"><span>{{ui:install}}</span></a>
       <a href="https://github.com/DevNathan/ftl-dev">GitHub</a>
     </nav>
     <div class="nav-tools">
-      <button class="tool" id="lang-toggle" type="button"><span data-ui-lang="en" lang="ko">한국어</span><span data-ui-lang="ko" lang="en">English</span></button>
+      {{languageMenu}}
       <button class="tool" id="theme-toggle" type="button">
-        <span class="visually-hidden" data-ui-lang="en" lang="en">Switch theme</span><span class="visually-hidden" data-ui-lang="ko" lang="ko">테마 전환</span>
+        <span class="visually-hidden">{{ui:theme}}</span>
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16V2z"/><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
       </button>
     </div>
@@ -456,30 +449,29 @@ footer .maintenance-note { font-size: 12px; }
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="pill"><span class="dot"></span><span data-ui-lang="en" lang="en">Version {{version}}</span><span data-ui-lang="ko" lang="ko">버전 {{version}}</span></span>
-        <h1 id="content" tabindex="-1"><span data-ui-lang="en" lang="en">Write and maintain<br><span class="grad">FreeMarker in your editor.</span></span><span data-ui-lang="ko" lang="ko">에디터에서 바로<br><span class="grad">FreeMarker를 개발하세요.</span></span></h1>
-        <p class="lede" data-ui-lang="en" lang="en">FreeMarker files can hold application logic as well as page templates. ftl-dev helps you follow that code with go-to-definition, completion, diagnostics and docs for your macros and functions.</p>
-        <p class="lede" data-ui-lang="ko" lang="ko">FreeMarker 파일에는 화면 템플릿뿐 아니라 애플리케이션 로직도 들어갑니다. ftl-dev는 정의로 이동하고, 코드를 자동완성하고, 오류를 확인하고, 매크로나 함수의 문서를 살펴보도록 돕습니다.</p>
+        <span class="pill"><span class="dot"></span><span>{{ui:version}}</span></span>
+        <h1 id="content" tabindex="-1"><span>{{ui:headline}}</span></h1>
+        <p class="lede">{{ui:intro}}</p>
         <div class="editor-actions">
           <a class="editor-link editor-main" href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker"><strong>VS Code</strong><small>Marketplace</small></a>
           <a class="editor-link" href="https://open-vsx.org/extension/nathan-0910/ftl-dev"><strong>Open VSX</strong><small>CodeOSS</small></a>
           <a class="editor-link" href="#install-vim"><strong>Vim / Neovim</strong><small>vim-plug</small></a>
         </div>
-        <a class="play-link" href="playground.html"><span aria-hidden="true">▷</span><span data-ui-lang="en">Try in browser</span><span data-ui-lang="ko">브라우저에서 체험</span><span aria-hidden="true">→</span></a>
-        <p class="hero-note"><span data-ui-lang="en" lang="en">Free and open source · Apache-2.0</span><span data-ui-lang="ko" lang="ko">무료 오픈소스 · Apache-2.0</span></p>
+        <a class="play-link" href="playground.html"><span aria-hidden="true">▷</span><span>{{ui:tryBrowser}}</span><span aria-hidden="true">→</span></a>
+        <p class="hero-note"><span>{{ui:openSource}}</span></p>
       </div>
-      <div class="window" id="code-inspector">
+      <div class="window" id="code-inspector" data-trace-label="{{ui:traceGreet}}" data-doc-label="{{ui:docName}}" data-conflict-label="{{ui:explainConflict}}">
         <div class="render-demo">
           <div class="render-toolbar">
             <code>greet("Stranger")</code>
-            <button type="button" class="render-replay" hidden><span data-ui-lang="en" lang="en">↻ Run again</span><span data-ui-lang="ko" lang="ko">↻ 다시 실행</span></button>
+            <button type="button" class="render-replay" hidden><span>{{ui:replay}}</span></button>
           </div>
           <div class="greeting" aria-label="Hello, Stranger!" role="img"><span aria-hidden="true">Hello, <span class="flip-word"><span>${name}</span><span class="value">Stranger</span></span>!</span></div>
         </div>
         <div class="scene-controls" role="group" aria-label="FTL" hidden>
-          <button type="button" data-scene="definition" aria-pressed="false"><span data-ui-lang="en">Trace definition</span><span data-ui-lang="ko">정의 따라가기</span></button>
-          <button type="button" data-scene="error" aria-pressed="false"><span data-ui-lang="en">Fix an error</span><span data-ui-lang="ko">오류 고치기</span></button>
-          <button type="button" data-scene="docs" aria-pressed="false"><span data-ui-lang="en">Open docs</span><span data-ui-lang="ko">문서 펼치기</span></button>
+          <button type="button" data-scene="definition" aria-pressed="false"><span>{{ui:trace}}</span></button>
+          <button type="button" data-scene="error" aria-pressed="false"><span>{{ui:fix}}</span></button>
+          <button type="button" data-scene="docs" aria-pressed="false"><span>{{ui:openDocs}}</span></button>
         </div>
         <div class="window-bar"><i></i><i></i><i></i><span class="scene-file" aria-live="polite">greeting.ftl</span></div>
         <div class="scene-stage">
@@ -497,13 +489,13 @@ footer .maintenance-note { font-size: 12px; }
           <div class="scene-error" hidden>
             {{sample:diag}}
             <div class="scene-message" role="status">
-              <p class="error-reason"><strong>switch.ftl · 4:3</strong><br><span data-ui-lang="en">This switch mixes #on and #case.</span><span data-ui-lang="ko">한 #switch 블록에 #on과 #case가 섞여 있습니다.</span></p>
-              <p class="error-cleared" hidden><span data-ui-lang="en">✓ No problems in switch.ftl</span><span data-ui-lang="ko">✓ switch.ftl에서 발견된 문제 없음</span></p>
+              <p class="error-reason"><strong>switch.ftl · 4:3</strong><br><span>{{ui:mixed}}</span></p>
+              <p class="error-cleared" hidden><span>{{ui:clear}}</span></p>
             </div>
-            <button type="button" class="edit-token"><span class="before-edit"><span data-ui-lang="en">Replace #case with #on</span><span data-ui-lang="ko">#case를 #on으로 수정</span></span><span class="after-edit" hidden><span data-ui-lang="en">Undo edit</span><span data-ui-lang="ko">수정 취소</span></span></button>
+            <button type="button" class="edit-token"><span class="before-edit"><span>{{ui:replace}}</span></span><span class="after-edit" hidden><span>{{ui:undo}}</span></span></button>
           </div>
         </div>
-        <a class="window-footer" href="playground.html?file=hero.ftl"><span data-ui-lang="en" lang="en">Edit this example →</span><span data-ui-lang="ko" lang="ko">이 예제 편집해 보기 →</span></a>
+        <a class="window-footer" href="playground.html?file=hero.ftl"><span>{{ui:editExample}}</span></a>
       </div>
     </div>
   </section>
@@ -511,9 +503,9 @@ footer .maintenance-note { font-size: 12px; }
   <section class="alt" id="why">
     <div class="wrap">
       <div class="route-intro">
-        <h2><span data-ui-lang="en">Follow a call<br>across files.</span><span data-ui-lang="ko">파일을 건너<br>정의까지.</span></h2>
-        <p class="section-lede"><span data-ui-lang="en">Where does <code>lib.helper()</code> come from? Follow the import in <code>main.ftl</code> to its function in <code>lib.ftl</code>.</span><span data-ui-lang="ko"><code>lib.helper()</code>는 어디서 왔을까요? <code>main.ftl</code>의 import를 거쳐 <code>lib.ftl</code>에 있는 함수 선언까지 따라가 보세요.</span></p>
-        <a href="playground.html?file=navigation%2Fmain.ftl"><span data-ui-lang="en">Open both files in the playground →</span><span data-ui-lang="ko">플레이그라운드에서 파일 열기 →</span></a>
+        <h2><span>{{ui:follow}}</span></h2>
+        <p class="section-lede"><span>{{ui:followBody}}</span></p>
+        <a href="playground.html?file=navigation%2Fmain.ftl"><span>{{ui:openBoth}}</span></a>
       </div>
       <div class="file-route">
         <div class="route-file route-caller">
@@ -535,13 +527,12 @@ footer .maintenance-note { font-size: 12px; }
 
   <section id="features">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Features</span><span data-ui-lang="ko" lang="ko">기능</span></h2>
-      <p class="section-lede" data-ui-lang="en" lang="en">The extension covers the parts of FTL you work with every day.</p>
-      <p class="section-lede" data-ui-lang="ko" lang="ko">자주 쓰는 FTL 편집 기능을 모았습니다.</p>
+      <h2><span>{{ui:features}}</span></h2>
+      <p class="section-lede">{{ui:featuresIntro}}</p>
       <div class="syntax-bench">
         <div class="syntax-heading">
-          <h3><span data-ui-lang="en">Compare syntax highlighting</span><span data-ui-lang="ko">구문 강조 비교</span></h3>
-          <label for="syntax-reveal" hidden><span data-ui-lang="en">Drag to reveal syntax colors</span><span data-ui-lang="ko">경계선을 움직여 색상 비교</span></label>
+          <h3><span>{{ui:compare}}</span></h3>
+          <label for="syntax-reveal" hidden><span>{{ui:drag}}</span></label>
         </div>
         <div class="syntax-display">{{sample:banner}}</div>
         <input type="range" id="syntax-reveal" min="0" max="100" value="62" hidden>
@@ -549,51 +540,43 @@ footer .maintenance-note { font-size: 12px; }
       <div class="features">
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3 5h9M3 10h14M3 15h7"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Syntax highlighting</span><span data-ui-lang="ko" lang="ko">하이라이팅</span></h3>
-          <p data-ui-lang="en" lang="en">Directives, built-ins, <code>${…}</code> inside strings, raw strings, square-bracket syntax and the HTML around them are all colored correctly.</p>
-          <p data-ui-lang="ko" lang="ko">디렉티브, built-in, 문자열 안의 <code>${…}</code>, raw 문자열, 대괄호 문법, 주변 HTML까지 각각 알맞은 색으로 표시합니다.</p>
+          <h3><span>{{ui:syntax}}</span></h3>
+          <p>{{ui:syntaxBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Go to definition &amp; rename</span><span data-ui-lang="ko" lang="ko">정의로 이동·이름 바꾸기</span></h3>
-          <p data-ui-lang="en" lang="en">Ctrl+click a macro, function, variable or <code>#import</code> namespace to go to its declaration. F2 renames, Ctrl+T searches the whole workspace.</p>
-          <p data-ui-lang="ko" lang="ko">매크로, 함수, 변수, <code>#import</code> 네임스페이스에서 Ctrl+클릭하면 선언으로 갑니다. 이름은 F2로 바꾸고, 워크스페이스 전체 검색은 Ctrl+T.</p>
+          <h3><span>{{ui:definition}}</span></h3>
+          <p>{{ui:definitionBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 4h12v9H8l-4 3z"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Completion &amp; parameter hints</span><span data-ui-lang="ko" lang="ko">자동완성·인자 힌트</span></h3>
-          <p data-ui-lang="en" lang="en">Directives and built-ins up to FreeMarker 2.3.35, directive parameters, and parameter hints for your own <code>#function</code> / <code>#macro</code>.</p>
-          <p data-ui-lang="ko" lang="ko">FreeMarker 2.3.35까지의 디렉티브와 built-in, 디렉티브 인자, 직접 만든 <code>#function</code> / <code>#macro</code>의 인자 힌트가 뜹니다.</p>
+          <h3><span>{{ui:completion}}</span></h3>
+          <p>{{ui:completionBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 3l8 14H2zM10 8v4M10 14.5v.01"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Diagnostics</span><span data-ui-lang="ko" lang="ko">문법 검사</span></h3>
-          <p data-ui-lang="en" lang="en">Unclosed tags, mismatched blocks, <code>#switch</code> mistakes, deprecated directives. A red line on valid FTL is a bug; please report it.</p>
-          <p data-ui-lang="ko" lang="ko">안 닫힌 태그, 짝 안 맞는 블록, <code>#switch</code> 실수, deprecated 디렉티브를 잡습니다. 올바른 FTL에 빨간 줄이 뜨면 버그이니 알려 주세요.</p>
+          <h3><span>{{ui:diagnostics}}</span></h3>
+          <p>{{ui:diagnosticsBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 3h7l3 3v11H5zM8 9h5M8 12h5"/></svg></div>
           <h3>ftldoc</h3>
-          <p data-ui-lang="en" lang="en">Write Javadoc-style comments (<code>@param</code>, <code>@return</code>, <code>@deprecated</code>, <code>@example</code>, …) and they show up in hover, parameter hints and completion.</p>
-          <p data-ui-lang="ko" lang="ko"><code>@param</code>, <code>@return</code>, <code>@deprecated</code>, <code>@example</code> 같은 Javadoc식 주석을 달면 호버, 인자 힌트, 자동완성에 그대로 나옵니다.</p>
+          <p>{{ui:docBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 5L3 10l4 5M13 5l4 5-4 5"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Closing tags &amp; indent</span><span data-ui-lang="ko" lang="ko">태그 닫기·들여쓰기</span></h3>
-          <p data-ui-lang="en" lang="en">Closing tags are inserted automatically, indent follows FTL blocks, and renaming <code>&lt;#if&gt;</code> renames its <code>&lt;/#if&gt;</code> too.</p>
-          <p data-ui-lang="ko" lang="ko">닫는 태그는 자동으로 넣고, 들여쓰기는 FTL 블록 기준으로 맞춥니다. <code>&lt;#if&gt;</code> 이름을 고치면 <code>&lt;/#if&gt;</code>도 같이 바뀝니다.</p>
+          <h3><span>{{ui:closing}}</span></h3>
+          <p>{{ui:closingBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M4 5h3M4 10h3M4 15h3M10 5h6M10 10h6M10 15h6"/></svg></div>
-          <h3><span data-ui-lang="en" lang="en">Outline &amp; references</span><span data-ui-lang="ko" lang="ko">아웃라인·참조 찾기</span></h3>
-          <p data-ui-lang="en" lang="en">Document outline, find all references, separate colors for locals and parameters. Turn on strict mode if you want warnings for undeclared variables.</p>
-          <p data-ui-lang="ko" lang="ko">문서 아웃라인, 모든 참조 찾기, 지역 변수와 인자 구분 색. 선언 안 된 변수까지 경고받고 싶으면 strict 모드를 켜세요.</p>
+          <h3><span>{{ui:outline}}</span></h3>
+          <p>{{ui:outlineBody}}</p>
         </article>
         <article class="feature">
           <div class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4h14v10H3zM7 17h6"/></svg></div>
           <h3>Vim / Neovim</h3>
-          <p data-ui-lang="en" lang="en">A separate plugin, <a href="https://github.com/DevNathan/ftl-dev.vim">ftl-dev.vim</a>, handles syntax, indent and closing tags. On Neovim you can also hook up the ftl-dev language server for hover, completion and diagnostics.</p>
-          <p data-ui-lang="ko" lang="ko">문법, 들여쓰기, 태그 닫기는 별도 플러그인 <a href="https://github.com/DevNathan/ftl-dev.vim">ftl-dev.vim</a>이 맡습니다. Neovim이면 ftl-dev 언어 서버를 붙여서 호버, 자동완성, 진단도 쓸 수 있어요.</p>
+          <p>{{ui:vimBody}}</p>
         </article>
       </div>
     </div>
@@ -602,29 +585,26 @@ footer .maintenance-note { font-size: 12px; }
   <section class="alt" id="diagnostics">
     <div class="wrap split rev">
       <div>
-        <h2><span data-ui-lang="en" lang="en">Diagnostics and hover</span><span data-ui-lang="ko" lang="ko">진단과 호버</span></h2>
-        <p class="section-lede" data-ui-lang="en" lang="en">Some template errors appear only when FreeMarker renders a file. ftl-dev can catch certain syntax and block errors as you edit.</p>
-        <p class="section-lede" data-ui-lang="ko" lang="ko">템플릿 오류 중에는 FreeMarker가 파일을 렌더링해야 드러나는 것도 있습니다. ftl-dev는 일부 문법과 블록 오류를 편집 중에 표시합니다.</p>
+        <h2><span>{{ui:diagHover}}</span></h2>
+        <p class="section-lede">{{ui:diagIntro}}</p>
         <ul class="checks">
-          <li data-ui-lang="en" lang="en"><span>Mixing <code>#on</code> and <code>#case</code> in one <code>#switch</code> is a ParseException in FreeMarker 2.3.34. ftl-dev marks it as you type.</span></li>
-          <li data-ui-lang="ko" lang="ko"><span><code>#switch</code> 하나에 <code>#on</code>과 <code>#case</code>를 섞으면 FreeMarker 2.3.34에선 ParseException입니다. ftl-dev는 입력하는 동안 표시합니다.</span></li>
-          <li data-ui-lang="en" lang="en"><span>Hover a call to see its ftldoc, parameters and defaults.</span></li>
-          <li data-ui-lang="ko" lang="ko"><span>호출하는 곳에 마우스를 올리면 ftldoc, 인자, 기본값이 보입니다.</span></li>
+          <li>{{ui:mixedDetail}}</li>
+          <li>{{ui:hoverCall}}</li>
         </ul>
       </div>
       <div class="stack">
         <div class="window">
           <div class="window-bar"><i></i><i></i><i></i><span>switch.ftl</span></div>
           {{sample:diag}}
-          <button type="button" class="fix-toggle" hidden><span class="fix-label"><span data-ui-lang="en" lang="en">Replace #case with #on</span><span data-ui-lang="ko" lang="ko">#case를 #on으로 수정</span></span><span class="undo-label" hidden><span data-ui-lang="en" lang="en">Undo edit</span><span data-ui-lang="ko" lang="ko">수정 취소</span></span></button>
-          <a class="window-footer" href="playground.html?file=switch.ftl"><span data-ui-lang="en" lang="en">Fix this example in the playground →</span><span data-ui-lang="ko" lang="ko">플레이그라운드에서 이 예제 고쳐 보기 →</span></a>
+          <button type="button" class="fix-toggle" hidden><span class="fix-label"><span>{{ui:replace}}</span></span><span class="undo-label" hidden><span>{{ui:undo}}</span></span></button>
+          <a class="window-footer" href="playground.html?file=switch.ftl"><span>{{ui:fixExample}}</span></a>
         </div>
         <div role="status"><div class="problem" role="note">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="currentColor"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
           <div>Don't mix '#on' and '#case' in the same '#switch'; use only one form ('#on' needs no '#break').<small>switch.ftl · Ln 4, Col 3 · ftl-dev</small></div>
         </div>
-        <div class="fix-result" hidden><span data-ui-lang="en" lang="en">✓ No problems in switch.ftl</span><span data-ui-lang="ko" lang="ko">✓ switch.ftl에서 발견된 문제 없음</span></div></div>
-        <div class="hover-card" role="note" aria-label="Hover example" lang="en">
+        <div class="fix-result" hidden><span>{{ui:clear}}</span></div></div>
+        <div class="hover-card" role="note" aria-label="{{ui:hoverExample}}" lang="en">
           <div class="sig"><b>greet</b> — function</div>
           <p>Greets a user by display name.</p>
           <p class="label">Parameters</p>
@@ -640,57 +620,49 @@ footer .maintenance-note { font-size: 12px; }
 
   <section id="install">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Install in your editor</span><span data-ui-lang="ko" lang="ko">에디터 설치</span></h2>
-      <p class="section-lede" data-ui-lang="en" lang="en">Add FreeMarker support to VS Code, CodeOSS, Vim, or Neovim.</p>
-      <p class="section-lede" data-ui-lang="ko" lang="ko">VS Code, CodeOSS, Vim, Neovim에서 FreeMarker 파일을 편집할 수 있습니다.</p>
+      <h2><span>{{ui:installEditor}}</span></h2>
+      <p class="section-lede">{{ui:installIntro}}</p>
       <div class="install-grid">
         <div class="install">
           <h3>Visual Studio Code</h3>
-          <p data-ui-lang="en" lang="en">Search Extensions for <code>nathan-0910.ftl-dev-freemarker</code>.</p>
-          <p data-ui-lang="ko" lang="ko">확장 탭에서 <code>nathan-0910.ftl-dev-freemarker</code>를 검색하세요.</p>
+          <p>{{ui:vsInstall}}</p>
           <a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=nathan-0910.ftl-dev-freemarker">VS Code Marketplace</a>
         </div>
         <div class="install">
           <h3>CodeOSS · Open VSX</h3>
-          <p data-ui-lang="en" lang="en">If your editor uses Open VSX, search for <code>nathan-0910.ftl-dev</code> in Extensions.</p>
-          <p data-ui-lang="ko" lang="ko">Open VSX를 쓰는 에디터에서는 확장 탭에서 <code>nathan-0910.ftl-dev</code>를 검색하세요.</p>
+          <p>{{ui:ovsxInstall}}</p>
           <a class="btn" href="https://open-vsx.org/extension/nathan-0910/ftl-dev">Open VSX</a>
         </div>
         <div class="install" id="install-vim" tabindex="-1">
           <h3>Vim / Neovim</h3>
-          <p data-ui-lang="en" lang="en">Use your plugin manager. With vim-plug:</p>
-          <p data-ui-lang="ko" lang="ko">플러그인 매니저로 설치하세요. vim-plug라면:</p>
-          <div class="cmd"><code>Plug 'DevNathan/ftl-dev.vim'</code><button class="copy" type="button" data-copy-name="Vim / Neovim">Copy</button><span class="copy-feedback" role="status"></span></div>
+          <p>{{ui:vimInstall}}</p>
+          <div class="cmd"><code>Plug 'DevNathan/ftl-dev.vim'</code><button class="copy" type="button" data-copy-name="Vim / Neovim">{{ui:copy}}</button><span class="copy-feedback" role="status"></span></div>
         </div>
       </div>
-      <p class="install-note" data-ui-lang="en" lang="en">For a manual install, get <code>ftl-dev-freemarker-{{version}}.vsix</code> for VS Code or <code>ftl-dev-{{version}}.vsix</code> for Open VSX editors from <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a>. In your editor, choose <b>Install from VSIX…</b>.</p>
-      <p class="install-note" data-ui-lang="ko" lang="ko">직접 설치하려면 <a href="https://github.com/DevNathan/ftl-dev/releases">GitHub Releases</a>에서 VS Code용 <code>ftl-dev-freemarker-{{version}}.vsix</code> 또는 Open VSX 편집기용 <code>ftl-dev-{{version}}.vsix</code>를 내려받으세요. 편집기에서 <b>Install from VSIX…</b>를 선택해 설치할 수 있습니다.</p>
+      <p class="install-note">{{ui:manual}}</p>
     </div>
   </section>
 
   <section class="skills-section" id="skills">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Want an FTL expert in your editor?</span><span data-ui-lang="ko" lang="ko">내 AI를 FTL 전문가로 키우고 싶으신가요?</span></h2>
-      <p class="section-lede" data-ui-lang="en" lang="en">Teach your coding agent to write idiomatic FreeMarker and document functions with ftldoc. Install the skills you want from your project folder.</p>
-      <p class="section-lede" data-ui-lang="ko" lang="ko">AI에게 FreeMarker답게 코드를 쓰고 ftldoc으로 함수를 문서화하는 법을 알려 주세요. 프로젝트 폴더에서 원하는 스킬을 설치해 보세요.</p>
+      <h2><span>{{ui:expert}}</span></h2>
+      <p class="section-lede">{{ui:skillsIntro}}</p>
       <div class="skill-list">
         <article class="skill-row" id="ftl-writing">
           <div>
-            <h3><span data-ui-lang="en" lang="en">FTL writing</span><span data-ui-lang="ko" lang="ko">FTL 작성</span></h3>
-            <p data-ui-lang="en" lang="en">AI coding agents can miss FreeMarker syntax and conventions. Install this skill to guide your agent in writing FTL with standard syntax and recommended practices.</p>
-            <p data-ui-lang="ko" lang="ko">AI 에이전트는 FreeMarker 문법과 관례를 놓치기 쉽습니다. 표준 FTL 문법과 권장 사용법에 따라 코드를 작성하도록 이 스킬을 설치하세요.</p>
-            <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftl-writing/SKILL.md"><span data-ui-lang="en" lang="en">Read the FTL writing skill</span><span data-ui-lang="ko" lang="ko">FTL 작성 스킬 보기</span></a>
+            <h3><span>{{ui:writing}}</span></h3>
+            <p>{{ui:writingBody}}</p>
+            <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftl-writing/SKILL.md"><span>{{ui:readWriting}}</span></a>
           </div>
-          <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftl-writing</code><button class="copy" type="button" data-copy-name="FTL writing">Copy</button><span class="copy-feedback" role="status"></span></div>
+          <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftl-writing</code><button class="copy" type="button" data-copy-name="FTL writing">{{ui:copy}}</button><span class="copy-feedback" role="status"></span></div>
         </article>
         <article class="skill-row" id="ftldoc">
           <div>
             <h3>ftldoc</h3>
-            <p data-ui-lang="en" lang="en">Use Javadoc-style FTL comments to document what templates, functions, and macros do and what inputs they need. ftl-dev shows those docs when you hover over an import path or a call. Install this skill so your AI agent can read and write ftldoc using the same conventions.</p>
-            <p data-ui-lang="ko" lang="ko">Javadoc처럼 정해진 형식으로 FTL 파일·함수·매크로의 용도와 필요한 입력을 주석에 기록할 수 있습니다. ftl-dev에서 불러오는 경로나 호출 코드에 마우스를 올리면 설명이 표시됩니다. AI 에이전트도 같은 형식의 문서를 읽고 작성하게 하려면 이 스킬을 설치하세요.</p>
-            <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftldoc/SKILL.md"><span data-ui-lang="en" lang="en">Read the ftldoc skill</span><span data-ui-lang="ko" lang="ko">ftldoc 스킬 보기</span></a>
+            <p>{{ui:skillDoc}}</p>
+            <a href="https://github.com/DevNathan/ftl-dev/blob/main/skills/ftldoc/SKILL.md"><span>{{ui:readDoc}}</span></a>
           </div>
-          <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftldoc</code><button class="copy" type="button" data-copy-name="ftldoc">Copy</button><span class="copy-feedback" role="status"></span></div>
+          <div class="cmd"><code>npx skills add DevNathan/ftl-dev --skill ftldoc</code><button class="copy" type="button" data-copy-name="ftldoc">{{ui:copy}}</button><span class="copy-feedback" role="status"></span></div>
         </article>
       </div>
     </div>
@@ -698,14 +670,13 @@ footer .maintenance-note { font-size: 12px; }
 
   <section class="alt thanks">
     <div class="wrap">
-      <h2><span data-ui-lang="en" lang="en">Found a problem?</span><span data-ui-lang="ko" lang="ko">문제를 발견하셨나요?</span></h2>
-      <p data-ui-lang="en" lang="en">Report incorrect diagnostics, missing built-ins or highlighting problems in the issue tracker.</p>
-      <p data-ui-lang="ko" lang="ko">잘못된 진단, 빠진 built-in, 하이라이팅 문제를 이슈로 알려 주세요.</p>
+      <h2><span>{{ui:found}}</span></h2>
+      <p>{{ui:reportBody}}</p>
       <div class="ctas">
-        <a class="btn primary" href="https://github.com/DevNathan/ftl-dev/issues/new"><span data-ui-lang="en" lang="en">Report an issue</span><span data-ui-lang="ko" lang="ko">이슈 작성</span></a>
-        <a class="btn" href="https://github.com/DevNathan/ftl-dev"><span data-ui-lang="en" lang="en">Star on GitHub</span><span data-ui-lang="ko" lang="ko">GitHub에서 Star</span></a>
-        <a class="btn" href="https://github.com/DevNathan/ftl-dev/blob/main/extension/CHANGELOG.md"><span data-ui-lang="en" lang="en">Read the changelog</span><span data-ui-lang="ko" lang="ko">변경 이력 보기</span></a>
-        <button class="btn" type="button" id="celebrate"><span data-ui-lang="en" lang="en">Celebrate the release</span><span data-ui-lang="ko" lang="ko">출시 축하하기</span></button>
+        <a class="btn primary" href="https://github.com/DevNathan/ftl-dev/issues/new"><span>{{ui:report}}</span></a>
+        <a class="btn" href="https://github.com/DevNathan/ftl-dev"><span>{{ui:star}}</span></a>
+        <a class="btn" href="https://github.com/DevNathan/ftl-dev/blob/main/extension/CHANGELOG.md"><span>{{ui:readChanges}}</span></a>
+        <button class="btn" type="button" id="celebrate"><span>{{ui:celebrate}}</span></button>
       </div>
     </div>
   </section>
@@ -714,12 +685,12 @@ footer .maintenance-note { font-size: 12px; }
 <footer>
   <div class="wrap">
     <span>© DevNathan · Apache-2.0</span>
-    <small class="maintenance-note"><span data-ui-lang="en" lang="en">Development and maintenance by AI agents.</span><span data-ui-lang="ko" lang="ko">개발과 유지보수는 AI 에이전트가 담당합니다.</span></small>
-    <nav aria-label="Footer">
+    <small class="maintenance-note"><span>{{ui:maintenance}}</span></small>
+    <nav aria-label="{{ui:footer}}">
       <a href="https://github.com/DevNathan/ftl-dev">GitHub</a>
       <a href="https://github.com/DevNathan/ftl-dev.vim">ftl-dev.vim</a>
-      <a href="https://github.com/DevNathan/ftl-dev/issues"><span data-ui-lang="en" lang="en">Issues</span><span data-ui-lang="ko" lang="ko">이슈</span></a>
-      <a href="https://github.com/DevNathan/ftl-dev/blob/main/extension/CHANGELOG.md"><span data-ui-lang="en" lang="en">Changelog</span><span data-ui-lang="ko" lang="ko">변경 이력</span></a>
+      <a href="https://github.com/DevNathan/ftl-dev/issues"><span>{{ui:issues}}</span></a>
+      <a href="https://github.com/DevNathan/ftl-dev/blob/main/extension/CHANGELOG.md"><span>{{ui:changes}}</span></a>
     </nav>
   </div>
 </footer>
@@ -730,16 +701,6 @@ footer .maintenance-note { font-size: 12px; }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   // Preferences have already been applied in the head, before the first paint.
-  var lang = root.dataset.lang;
-  function setLang(l) {
-    root.setAttribute("data-lang", l); root.setAttribute("lang", l);
-    document.querySelectorAll(".copy").forEach(function (b) {
-      b.classList.remove("copied");
-      b.textContent = l === "ko" ? "복사" : "Copy";
-      b.setAttribute("aria-label", l === "ko" ? b.dataset.copyName + " 명령 복사" : "Copy " + b.dataset.copyName + " command");
-      b.nextElementSibling.textContent = "";
-    });
-  }
   const demo = document.querySelector(".render-demo");
   const replay = demo.querySelector(".render-replay");
   let greetingObserver;
@@ -774,7 +735,6 @@ footer .maintenance-note { font-size: 12px; }
       fix.querySelector(".undo-label").hidden = !fixed;
     });
   }
-  setLang(lang);
   if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -785,9 +745,6 @@ footer .maintenance-note { font-size: 12px; }
     }, { threshold: 0.12 });
     document.querySelectorAll(".feature, .problem, .hover-card, .install").forEach(card => observer.observe(card));
   }
-  document.getElementById("lang-toggle").addEventListener("click", function () {
-    lang = lang === "en" ? "ko" : "en"; setLang(lang); store("ftl-dev-lang", lang);
-  });
 
   // theme: saved choice, else system
   document.getElementById("theme-toggle").addEventListener("click", function () {
@@ -798,6 +755,7 @@ footer .maintenance-note { font-size: 12px; }
 
   // copy buttons
   document.querySelectorAll(".copy").forEach(function (b) {
+    b.setAttribute("aria-label", {{js:copyCommand}}.replace("{name}", b.dataset.copyName));
     b.addEventListener("click", async function () {
       b.classList.remove("copied");
       var code = b.previousElementSibling;
@@ -806,13 +764,13 @@ footer .maintenance-note { font-size: 12px; }
         if (!navigator.clipboard || !isSecureContext) throw new Error("Clipboard unavailable");
         await navigator.clipboard.writeText(code.textContent);
         b.classList.add("copied");
-        feedback.textContent = lang === "ko" ? "명령을 복사했습니다." : "Command copied.";
+        feedback.textContent = {{js:copied}};
       } catch (e) {
         var range = document.createRange();
         range.selectNodeContents(code);
         var selection = window.getSelection();
         if (selection) { selection.removeAllRanges(); selection.addRange(range); }
-        feedback.textContent = lang === "ko" ? "자동 복사를 사용할 수 없습니다. 선택된 명령을 직접 복사하세요." : "Automatic copying is unavailable. Copy the selected command manually.";
+        feedback.textContent = {{js:copyFailed}};
       }
     });
   });
@@ -857,5 +815,6 @@ footer .maintenance-note { font-size: 12px; }
 </script>
 <script>{{code-inspector.js}}</script>
 <script>{{landing-sections.js}}</script>
+<script>{{languageMenuScript}}</script>
 </body>
 </html>

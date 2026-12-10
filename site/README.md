@@ -10,7 +10,8 @@ npm run build      # → dist/
 python3 -m http.server 4173 --directory dist
 ```
 
-- `src/index.html` — the page (English + Korean, toggled in the nav). `{{sample:name}}` and `{{version}}` are filled in by `build.mjs`.
+- `src/index.html` — the landing page template. `{{sample:name}}` and `{{version}}` are filled in by `build.mjs`.
+- `src/locales/*.json` — page copy for English, Korean, Simplified Chinese, Japanese, Spanish and Russian. `localized-pages.mjs` builds both pages under each locale directory with their own metadata, reciprocal language links and a sitemap.
 - `src/samples/*.ftl` — code shown on the page, highlighted with the extension's own grammar (`../extension/syntaxes/freemarker.tmLanguage.json`) via Shiki.
 - `src/playground.html`, `src/playground.js`, `src/playground.css` — the browser editor, built with CodeMirror and Shiki. The main page links each code sample to its editable version.
 - `src/playground-language.ts` — browser adapters for the extension's shared diagnostics, completion, definition and hover code, including ftldoc tag help. Imports and includes resolve against the example files, including edits made during the session.
@@ -21,11 +22,11 @@ python3 -m http.server 4173 --directory dist
 
 Open <http://localhost:4173/> after starting the server. The playground needs HTTP to load its example files; opening the HTML directly from disk will not work.
 
-The build copies FTL fixtures from `tests/fixtures/playground`, `navigation`, and `ftldoc` into the playground. Some examples contain deliberate errors. Edits stay in memory in the current tab; users can reset or download each file. Only language and theme preferences are saved locally. Templates are analyzed, not executed: rendering needs a FreeMarker runtime. Analysis pauses above 30,000 characters, and syntax coloring also pauses for lines longer than 2,000 characters.
+The build copies FTL fixtures from `tests/fixtures/playground`, `navigation`, and `ftldoc` into the playground. Some examples contain deliberate errors. Edits stay in memory in the current tab. Switching languages transfers edited files through session storage to the destination page. Language and theme preferences persist across visits. Templates are analyzed, not executed: rendering needs a FreeMarker runtime. Analysis pauses above 30,000 characters, and syntax coloring also pauses for lines longer than 2,000 characters.
 
 The editor loads its grammar and WebAssembly in a separate chunk after editing and diagnostics are available. If that chunk fails, the editor stays usable and reports the missing colors.
 
-For UI checks, try both languages and themes at 320 CSS pixels and a desktop width. Use Tab to reach the skip link and code samples; in the editor, use F1 to open documentation and Escape to return to editing. Check completion near viewport edges, command-copy feedback, and the reduced-motion preference. Celebration only runs when requested. These checks complement automated tests; they do not replace testing with screen readers and real touch devices.
+For UI checks, try all six languages and both themes at 320 CSS pixels and a desktop width. Use Tab to reach the skip link and code samples; in the editor, use F1 to open documentation and Escape to return to editing. Check completion near viewport edges, command-copy feedback, and the reduced-motion preference. Celebration only runs when requested. These checks complement automated tests; they do not replace testing with screen readers and real touch devices.
 
 The [Pages workflow](../.github/workflows/pages.yml) deploys on every push to `main`. To redeploy the current `main` without a new commit, open **Actions → Pages → Run workflow** and select `main`.
 

@@ -9,30 +9,10 @@ import { analyze, completionsAt, definitionsAt, hoverAt } from "./playground-lan
 
 const root = document.documentElement;
 const $ = (id) => document.getElementById(id);
-const words = {
-  en: {
-    noProblems: "No diagnostics", editing: "Editing", line: "Line", column: "Column",
-    limit: "Analysis is paused above 30,000 characters. Download the file to continue in your editor.",
-    error: "Could not load the editor. Reload this page to try again.",
-    language: "FreeMarker example code",
-    problemSummary: (count) => `${count} diagnostic${count === 1 ? "" : "s"}`,
-    coloringLoading: "Loading syntax colors…",
-    coloringError: "Syntax colors could not load. Editing and diagnostics are available.",
-  },
-  ko: {
-    noProblems: "진단 없음", editing: "수정 중", line: "줄", column: "열",
-    limit: "30,000자를 넘으면 분석을 잠시 멈춥니다. 파일을 내려받아 에디터에서 이어서 편집하세요.",
-    error: "편집기를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.",
-    language: "FreeMarker 예제 코드",
-    problemSummary: (count) => `진단 ${count}개`,
-    coloringLoading: "문법 색상 불러오는 중…",
-    coloringError: "문법 색상을 불러오지 못했습니다. 편집과 진단은 사용할 수 있습니다.",
-  },
-};
 function save(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
 }
-function label(key) { return words[root.dataset.lang]?.[key] ?? words.en[key]; }
+function label(key) { return window.playgroundMessages[key]; }
 
 let view;
 let active;
@@ -81,7 +61,7 @@ function updateProblems(editor) {
   const paused = text.length > 30000;
   const issues = paused ? [] : currentData(editor).diagnostics;
   $("problem-count").textContent = paused ? "—" : String(issues.length);
-  const summary = paused ? label("limit") : issues.length ? label("problemSummary")(issues.length) : label("noProblems");
+  const summary = paused ? label("limit") : issues.length ? label("problemSummary").replace("{count}", issues.length) : label("noProblems");
   if ($("analysis-status").textContent !== summary) $("analysis-status").textContent = summary;
   const list = $("problem-list");
   list.replaceChildren();
@@ -179,7 +159,7 @@ function makeState(text, syntax) {
       syntax,
       lintConfig.of(diagnostics()),
       EditorState.tabSize.of(2),
-      EditorView.contentAttributes.of({ "aria-label": label("language"), "aria-describedby": "editor-help-" + root.dataset.lang, spellcheck: "false" }),
+      EditorView.contentAttributes.of({ "aria-label": label("language"), "aria-describedby": "editor-help", spellcheck: "false" }),
       themeConfig.of(editorTheme()),
       keymap.of([indentWithTab, { key: "F12", run: goToDefinition }, {
         key: "F1", run: (editor) => {
@@ -272,7 +252,7 @@ function openFile(file) {
   $("sample").value = file;
   syncEditorTheme();
   view.contentDOM.setAttribute("aria-label", label("language"));
-  view.contentDOM.setAttribute("aria-describedby", "editor-help-" + root.dataset.lang);
+  view.contentDOM.setAttribute("aria-describedby", "editor-help");
   const url = new URL(location.href);
   url.searchParams.set("file", file);
   history.replaceState(null, "", url);
@@ -286,6 +266,24 @@ async function start() {
   const samples = await response.json();
   originals = new Map(Object.entries(samples));
   files = new Map(originals);
+  // Carry edits to the selected language only for this navigation in this tab.
+  try {
+    const draft = JSON.parse(sessionStorage.getItem("ftl-dev-language-draft"));
+    sessionStorage.removeItem("ftl-dev-language-draft");
+    if (draft?.url === location.href) {
+      for (const [name, text] of draft.edits) if (files.has(name)) files.set(name, text);
+      $("strict").checked = draft.strict;
+    }
+  } catch { /* Draft transfer is optional when browser storage is restricted. */ }
+  document.querySelector(".language-picker").addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    files.set(active, view.state.doc.toString());
+    const edits = [...files].filter(([name, text]) => originals.get(name) !== text);
+    try {
+      sessionStorage.setItem("ftl-dev-language-draft", JSON.stringify({ url: link.href, edits, strict: $("strict").checked }));
+    } catch { /* Editing still works without storage. */ }
+  });
   syntax = ViewPlugin.fromClass(class {
     constructor(editor) { this.decorations = this.highlight(editor); }
     update(update) {
@@ -342,17 +340,6 @@ async function start() {
   });
 }
 
-$("lang-toggle").addEventListener("click", () => {
-  root.dataset.lang = root.dataset.lang === "ko" ? "en" : "ko";
-  root.lang = root.dataset.lang;
-  save("ftl-dev-lang", root.dataset.lang);
-  updateStatus();
-  if (view) {
-    view.contentDOM.setAttribute("aria-label", label("language"));
-    view.contentDOM.setAttribute("aria-describedby", "editor-help-" + root.dataset.lang);
-    updateProblems(view);
-  }
-});
 $("theme-toggle").addEventListener("click", () => {
   root.dataset.theme = darkTheme() ? "light" : "dark";
   save("ftl-dev-theme", root.dataset.theme);
