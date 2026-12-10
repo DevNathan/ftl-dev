@@ -375,6 +375,7 @@ footer .maintenance-note { font-size: 12px; }
   to { stroke-dashoffset: 0; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .render-demo.awaiting-view .flip-word { transform: rotateX(0); }
   .render-demo.is-running .flip-word { animation: resolve-name 1.75s cubic-bezier(.35,.02,.25,1) both; }
   .render-demo.is-running::before { animation: signal-wave 1.25s ease-out .75s both; }
   .stack.is-fixed .fix-result { animation: clear-error .55s ease-out; }
@@ -741,13 +742,24 @@ footer .maintenance-note { font-size: 12px; }
   }
   const demo = document.querySelector(".render-demo");
   const replay = demo.querySelector(".render-replay");
+  let greetingObserver;
   function renderGreeting() {
-    demo.classList.remove("is-running");
+    greetingObserver?.disconnect();
+    demo.classList.remove("awaiting-view", "is-running");
     void demo.offsetWidth; // Restart even when the previous flip is still in progress.
     demo.classList.add("is-running");
   }
   replay.hidden = false;
   replay.addEventListener("click", renderGreeting);
+  if ("IntersectionObserver" in window) {
+    demo.classList.add("awaiting-view");
+    greetingObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) renderGreeting();
+    }, { threshold: 0.5 });
+    greetingObserver.observe(demo.querySelector(".greeting"));
+  } else {
+    renderGreeting();
+  }
   const stack = document.querySelector("#diagnostics .stack");
   const fix = stack.querySelector(".fix-toggle");
   const keyword = Array.from(stack.querySelectorAll(".squiggle span")).find(token => token.textContent === "case");
